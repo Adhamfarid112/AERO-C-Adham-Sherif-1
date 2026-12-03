@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>AERO-C — Effervescent Ascorbic Acid Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F2544;
+      --navy-2: #1B3B6B;
+      --gold: #C4A46B;
+      --gold-soft: #F3E6CC;
+      --bg: #FBF9F4;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --sub: #475569;
+      --line: #E2D9C5;
+      --pass-bg: #DCFCE7;
+      --pass-tx: #14532D;
+      --fail-bg: #FEE2E2;
+      --fail-tx: #7F1D1D;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: rgba(196, 164, 107, 0.25);
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 56px;
+      background: var(--bg);
+    }
+
+    /* Header banner with NO ovals or pills */
+    .hero {
+      background: linear-gradient(165deg, #09162B 0%, var(--navy) 55%, var(--navy-2) 100%);
+      color: #FFFFFF;
+      padding: 24px 16px 26px;
+      border-bottom: 4px solid var(--gold);
+    }
+
+    .hero-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 6px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      line-height: 1.15;
+      font-weight: 900;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+
+    .hero p {
+      font-size: 14.5px;
+      color: #E2E8F0;
+      line-height: 1.5;
+    }
+
+    /* Sticky portrait navigation */
+    .menu {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(251, 249, 244, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 10px 12px;
+      border-bottom: 1.5px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .nav-btn {
+      min-height: 46px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 2px solid var(--navy);
+      background: var(--surface);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.12s;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.98);
+    }
+
+    .nav-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .nav-btn.wide {
+      grid-column: 1 / -1;
+      background: #FFFDF7;
+      border-color: var(--gold);
+    }
+
+    .nav-btn.wide.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .container {
+      width: 100%;
+      padding: 12px 12px 24px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .box {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(15, 37, 68, 0.05);
+    }
+
+    .box h2 {
+      font-size: 20px;
+      color: var(--navy);
+      font-weight: 900;
+      margin-bottom: 6px;
+      letter-spacing: -0.2px;
+    }
+
+    .box h3 {
+      font-size: 16.5px;
+      color: var(--navy);
+      font-weight: 800;
+      margin: 12px 0 6px;
+    }
+
+    .box p {
+      font-size: 14.5px;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Examiner summary block */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .summary-cell {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .summary-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--sub);
+      display: block;
+    }
+
+    .summary-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* A-Z Interactive Stage Controls */
+    .stage-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .stage-pill-btn {
+      min-height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--navy);
+      background: var(--surface);
+      color: var(--navy);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 6px 4px;
+    }
+
+    .stage-pill-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .stage-pill-btn.is-fail {
+      border-color: #DC2626;
+      color: #991B1B;
+    }
+
+    .stage-pill-btn.is-fail.active {
+      background: #991B1B;
+      color: #FFFFFF;
+    }
+
+    .stage-pill-btn.is-pass {
+      border-color: #16A34A;
+      color: #166534;
+    }
+
+    .stage-pill-btn.is-pass.active {
+      background: #166534;
+      color: #FFFFFF;
+    }
+
+    .inspector-card {
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      border-left: 5px solid var(--navy);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .inspector-card.fail {
+      border-left-color: #DC2626;
+    }
+
+    .inspector-card.pass {
+      border-left-color: #16A34A;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: #E2E8F0;
+      color: var(--navy);
+    }
+
+    .badge.fail {
+      background: var(--fail-bg);
+      color: var(--fail-tx);
+    }
+
+    .badge.pass {
+      background: var(--pass-bg);
+      color: var(--pass-tx);
+    }
+
+    .diag-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .diag-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+    }
+
+    .diag-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--sub);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .step-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Trial comparison selector */
+    .trial-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+
+    .trial-tab {
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .trial-tab.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    /* Non-overflowing mobile data rows */
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .kv-name {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 14.5px;
+    }
+
+    .kv-sub {
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    .kv-val {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 13.5px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons & inputs */
+    .action-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14.5px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.12s, background 0.2s;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn.gold {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .action-btn.ghost {
+      background: var(--surface);
+      color: var(--navy);
+      border: 2px solid var(--navy);
+    }
+
+    .mini-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--navy);
+      background: var(--surface);
+      color: var(--navy);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .mini-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .opt-btn {
+      width: 100%;
+      min-height: 46px;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 7px;
+      line-height: 1.35;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--navy);
+      background: #F8FAFC;
+    }
+
+    .msg {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--navy);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #FFFFFF;
+      margin-top: 4px;
+    }
+
+    /* 360 + Zoom Interactive Canvas Stage */
+    .lab-stage-wrap {
+      background: linear-gradient(180deg, #F4F1EA 0%, #EAE4D7 100%);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+
+    .lab-canvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 25%, #FFFFFF 0%, #FBF9F4 58%, #E9E2D2 100%);
+      border: 1px solid #D8CEB8;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .lab-canvas:active {
+      cursor: grabbing;
+    }
+
+    .cam-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+      background: var(--surface);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .cam-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .zoom-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .z-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid var(--navy);
+      background: var(--bg);
+      color: var(--navy);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    input[type="range"].cam-slider {
+      width: 100%;
+      accent-color: var(--navy);
+      cursor: pointer;
+    }
+
+    /* Realistic Glass Beaker + Dropping Tablet */
+    .beaker-stage {
+      position: relative;
+      width: 100%;
+      height: 265px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #FDFBF7 0%, #EFE9DC 100%);
+      border: 1.5px solid var(--line);
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    /* Photorealistic procedural glass beaker */
+    .real-beaker {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 146px;
+      height: 178px;
+      border-left: 3px solid rgba(15, 37, 68, 0.42);
+      border-right: 3px solid rgba(15, 37, 68, 0.42);
+      border-bottom: 5px solid rgba(15, 37, 68, 0.55);
+      border-radius: 0 0 22px 22px;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(224, 242, 254, 0.24) 24%,
+        rgba(255, 255, 255, 0.08) 52%,
+        rgba(186, 230, 253, 0.28) 84%,
+        rgba(255, 255, 255, 0.65) 100%
+      );
+      box-shadow:
+        inset 0 -10px 18px rgba(14, 116, 144, 0.14),
+        0 10px 22px rgba(15, 37, 68, 0.12);
+      z-index: 2;
+    }
+
+    .real-beaker::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      right: -5px;
+      height: 8px;
+      border-radius: 999px;
+      border: 2px solid rgba(15, 37, 68, 0.35);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), rgba(203, 213, 225, 0.35), rgba(255, 255, 255, 0.8));
+    }
+
+    .beaker-graduations {
+      position: absolute;
+      right: 10px;
+      top: 26px;
+      bottom: 22px;
+      width: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      color: rgba(15, 37, 68, 0.55);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .grad-line {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+
+    .grad-line::after {
+      content: "";
+      width: 10px;
+      height: 1.5px;
+      background: rgba(15, 37, 68, 0.45);
+    }
+
+    .beaker-liquid {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 126px;
+      border-radius: 0 0 18px 18px;
+      background: linear-gradient(
+        180deg,
+        rgba(186, 230, 253, 0.48) 0%,
+        rgba(125, 211, 252, 0.58) 65%,
+        rgba(56, 189, 248, 0.65) 100%
+      );
+      transition: background 0.6s ease;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .beaker-meniscus {
+      position: absolute;
+      top: -2px;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 1px 3px rgba(14, 116, 144, 0.25);
+    }
+
+    /* Realistic compressed white tablet with beveled edge & speckles */
+    .real-tablet {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 50px;
+      height: 18px;
+      margin-left: -25px;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 28% 30%, #FFFFFF 0%, #F8FAFC 55%, #CBD5E1 100%);
+      border: 1.5px solid #94A3B8;
+      box-shadow:
+        0 4px 10px rgba(15, 37, 68, 0.22),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 3px rgba(100, 116, 139, 0.35);
+      transform: translateY(0px) scale(1);
+      opacity: 1;
+      transition: transform 0.65s cubic-bezier(0.45, 0.05, 0.85, 0.45), opacity 0.35s ease;
+      z-index: 5;
+    }
+
+    .real-tablet::after {
+      content: "";
+      position: absolute;
+      inset: 3px 6px;
+      border-radius: 999px;
+      border-top: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .fizz-bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #FFFFFF 0%, rgba(255, 255, 255, 0.45) 75%, rgba(186, 230, 253, 0.2) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      animation: riseFizz linear forwards;
+      z-index: 4;
+    }
+
+    @keyframes riseFizz {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.5);
+        opacity: 0.95;
+      }
+      50% {
+        transform: translateY(-60px) translateX(4px) scale(1);
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-122px) translateX(-3px) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    /* Team cards & animated popup modal */
+    .person {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .person-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .portrait {
+      width: 68px;
+      height: 82px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      flex-shrink: 0;
+      background: #E2E8F0;
+    }
+
+    .monogram-avatar {
+      width: 68px;
+      height: 82px;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(150deg, var(--navy), var(--navy-2));
+      color: var(--gold-soft);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .person-name {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .person-name:hover {
+      text-decoration: underline;
+      color: var(--navy-2);
+    }
+
+    .view-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 2px solid var(--navy);
+      background: var(--surface);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .view-btn:hover {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* Animated Member Spotlight Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(9, 22, 43, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 2.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 20px 18px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(9, 22, 43, 0.45);
+      transform: scale(0.76) translateY(20px);
+      opacity: 0;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      position: relative;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-photo {
+      width: 210px;
+      height: 255px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 16px;
+      border: 3px solid var(--gold);
+      margin: 0 auto 14px;
+      display: block;
+      box-shadow: 0 10px 24px rgba(15, 37, 68, 0.18);
+    }
+
+    .modal-monogram {
+      width: 210px;
+      height: 255px;
+      border-radius: 16px;
+      border: 3px solid var(--gold);
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(155deg, var(--navy), var(--navy-2));
+      color: var(--gold-soft);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 48px;
+      font-weight: 800;
+    }
+
+    .modal-name {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--sub);
+      margin-top: 4px;
+    }
+
+    .modal-close {
+      margin-top: 16px;
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .lab-canvas { touch-action: pan-y !important; }
+    .cam-grid { display: grid; gap: 6px; margin: 8px 0; }
+    .cam-grid label { display: grid; grid-template-columns: 62px 1fr 54px; align-items: center; gap: 8px; font: 700 11px 'JetBrains Mono', monospace; color: var(--sub); }
+    .cam-grid input[type=range] { width: 100%; accent-color: var(--navy); min-height: 28px; }
+    .cam-grid b { color: var(--navy); font-size: 11px; text-align: right; }
+    .inspector-card.micro p { font-size: 13.5px; margin: 6px 0 0; }
+    .inspector-card.micro strong { color: var(--navy); font-size: 15px; }
+    .person-name { cursor: pointer; }
+    .person-name:focus-visible, .view-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .menu { display: grid !important; grid-template-columns: repeat(6, 1fr) !important; }
+    .menu .nav-btn { grid-column: span 2; }
+    .menu .nav-btn.wide { grid-column: span 3; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip { border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px; padding: 8px 12px; min-height: 40px; font: 600 12px Inter, sans-serif; text-align: left; cursor: pointer; }
+    .chip.active { background: var(--navy); color: #fff; }
+    .mini-btn.active { background: var(--navy); color: #fff; }
+    .step-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 8px 0; }
+    .step-row .mini-btn { min-height: 44px; padding: 0; }
+    .swipe-pad { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; margin: 8px 0; border: 2px dashed var(--gold); border-radius: 12px; background: #fff; color: var(--navy); font-size: 12px; font-weight: 600; touch-action: none; user-select: none; text-align: center; padding: 6px; }
+    .swipe-pad.on { background: #F3ECDC; }
+    .swipe-pad b { font-size: 18px; }
+    .ch-in { width: 100%; min-height: 46px; margin: 6px 0; }
+    .review-item { border-left: 4px solid var(--gold); padding: 8px 10px; margin: 8px 0; background: #fff; font-size: 13px; }
+    .review-item.ok { border-color: #16A34A; } .review-item.bad { border-color: #DC2626; }
+    .utility-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 16px 14px 24px; }
+    .utility-bar #copyMsg { grid-column: span 2; text-align: center; font-size: 12px; color: var(--navy); min-height: 16px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Banner (No Ovals / No Pills) -->
+    <header class="hero">
+      <div class="hero-kicker">Effervescent Ascorbic Acid • 4.00 g Direct Compression</div>
+      <h1>AERO-C Formulation Showcase</h1>
+      <p>
+        Portrait-first mobile exhibition guide covering A–Z formulation trials, Sinha et al. (2024) benchmarks, interactive 360° pharmaceutical lab simulators, and the engineering team.
+      </p>
+    </header>
+
+    <!-- Main Portrait Navigation -->
+    <nav class="menu" aria-label="Primary navigation">
+      <button class="nav-btn active" data-page="trials">A–Z Trials</button>
+      <button class="nav-btn" data-page="article">Article</button>
+      <button class="nav-btn" data-page="formula">Formula</button>
+      <button class="nav-btn wide" data-page="labs">Lab Simulators & Games</button>
+      <button class="nav-btn wide" data-page="team">The Team</button>
+    </nav>
+
+    <main class="container">
+      <!-- 1. A-Z TRIALS -->
+      <section id="trials" class="page active">
+        <div class="box">
+          <h2>Examiner Summary</h2>
+          <p>
+            AERO-C is an effervescent ascorbic acid tablet formulated at <strong>4.00 g (4,000 mg)</strong> per unit from a <strong>247.50 g</strong> nominal batch (<strong>61.875</strong> theoretical tablets), developed under guidance from our supervisor.
+          </p>
+          <div class="summary-grid">
+            <div class="summary-cell">
+              <span class="summary-lbl">Unit Mass</span>
+              <span class="summary-val mono">4.00 g (4,000 mg)</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-lbl">Nominal Batch</span>
+              <span class="summary-val mono">247.50 g (61.875)</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-lbl">Ascorbic Acid</span>
+              <span class="summary-val mono">808.08 mg (20.20%)</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-lbl">Reference Study</span>
+              <span class="summary-val">Sinha et al. (2024)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <h2>Interactive A–Z Trials Inspector</h2>
+          <p>Tap any stage (S1–S8) or step sequentially to examine formulation rationale, failure mechanisms, and outcomes.</p>
+
+          <div class="stage-strip" id="stageStrip"></div>
+          <div id="stageInspector" class="inspector-card"></div>
+
+          <div class="step-nav-row">
+            <button class="action-btn ghost" id="prevStageBtn">Previous Stage</button>
+            <button class="action-btn" id="nextStageBtn">Next Stage</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <h2>Side-by-Side Trial Comparison</h2>
+          <p>Compare key formulation and compression variables across critical experimental runs.</p>
+
+          <div class="trial-tabs" id="trialTabs">
+            <button class="trial-tab active" data-trial="t2">Trial 2 (250 g)</button>
+            <button class="trial-tab" data-trial="t3">Trial 3 (250 g)</button>
+            <button class="trial-tab" data-trial="t4">Trial 4</button>
+            <button class="trial-tab" data-trial="t5">Final Trial</button>
+          </div>
+
+          <div id="trialComparisonCard" class="inspector-card"></div>
+        </div>
+      </section>
+
+      <!-- 2. ARTICLE & FORMULA -->
+      <section id="article" class="page">
+        <div class="box">
+          <h2>Reference Literature</h2>
+          <p>
+            <strong>Sinha et al. (2024)</strong> — <em>World Journal of Pharmaceutical Research</em>, 13(21), 723–736. DOI: <span class="mono">10.20959/wjpr202421-34240</span>.
+          </p>
+          <p>
+            Ascorbic acid remains stable in dry conditions but degrades in moisture; hygroscopic acids and poor powder flow/compactability increase punch adhesion and mechanical defects during compression.
+          </p>
+
+          <h3>Published F4 Benchmarks (2,500 mg)</h3>
+          <div class="kv-row">
+            <div>
+              <div class="kv-name">Crushing Strength (Hardness)</div>
+              <div class="kv-sub">Marketed comparator: 7.04 Kp</div>
+            </div>
+            <div class="kv-val">9.83 Kp (kgf)</div>
+          </div>
+          <div class="kv-row">
+            <div>
+              <div class="kv-name">Friability</div>
+              <div class="kv-sub">Compendial target: NMT 1.0%</div>
+            </div>
+            <div class="kv-val">0.260%</div>
+          </div>
+          <div class="kv-row">
+            <div>
+              <div class="kv-name">Effervescence Time</div>
+              <div class="kv-sub">In 200 mL aqueous medium</div>
+            </div>
+            <div class="kv-val">62.0 ± 3.00 s</div>
+          </div>
+          <div class="kv-row">
+            <div>
+              <div class="kv-name">Solution pH</div>
+              <div class="kv-sub">Post-effervescence dispersion</div>
+            </div>
+            <div class="kv-val">5.58 ± 0.05</div>
+          </div>
+        </div>
+
+      </section>
+
+      <section id="formula" class="page">
+        <div class="box">
+          <h2>4.00 g Tablet & Batch Scaler</h2>
+          <p>
+            Nominal batch: <strong class="mono">247.50 g</strong> yields <strong class="mono">61.875</strong> theoretical tablets at <strong class="mono">4.00 g</strong> each.
+          </p>
+
+          <label for="batchInput"><strong>Custom Batch Mass (g):</strong></label>
+          <input type="number" id="batchInput" value="247.50" min="4" step="0.5" />
+          <div class="step-row">
+            <button class="mini-btn" data-step="-10">−10</button><button class="mini-btn" data-step="-1">−1</button><button class="mini-btn" data-step="-0.1">−0.1</button>
+            <button class="mini-btn" data-step="0.1">+0.1</button><button class="mini-btn" data-step="1">+1</button><button class="mini-btn" data-step="10">+10</button>
+          </div>
+          <div class="swipe-pad" id="swipePad" role="slider" aria-label="Swipe horizontally to change batch mass"><span>◀ swipe left to decrease · right to increase ▶</span><b id="swipeVal" class="mono"></b></div>
+          <p id="batchYieldLine" class="mono" style="margin-top: 8px; font-weight: 700; color: var(--navy); font-size: 13.5px;"></p>
+          <button class="action-btn ghost" id="resetBatchBtn">Reset to 247.50 g Nominal Batch</button>
+
+          <div id="formulaRows" style="margin-top: 12px;"></div>
+
+          <p style="margin-top: 10px; font-size: 13px; color: var(--sub);">
+            Administration: Dissolve 1 tablet (4.00 g) in 200 mL of water and drink immediately once completely dispersed.
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. LAB SIMULATORS & GAMES (EXACT REQUESTED ORDER) -->
+      <section id="labs" class="page">
+        <div id="labMount"></div>
+
+        <div class="box">
+          <div class="badge">5 • TRIAL ROOT-CAUSE & DEFECT CHALLENGE</div>
+          <h2>Diagnose the A–Z Trials</h2>
+          <p>Match each trial scenario to its most defensible root cause and corrective action.</p>
+          <div id="trialChallenge"></div>
+        </div>
+        <div class="box">
+          <div class="badge">6 • BATCH & BENCHMARK CALCULATION CHALLENGE</div>
+          <h2>Scale-Up &amp; QC Check</h2>
+          <p>Exact scaled weights from the 247.50 g / 4.00 g basis and the Sinha et al. (2024) F4 benchmarks (<em>WJPR</em> 13(21), 723–736; DOI 10.20959/wjpr202421-34240).</p>
+          <div id="calcChallenge"></div>
+        </div>
+
+        <!-- 7. DIAGNOSTIC QUIZ (14 QUESTIONS TOTAL) -->
+        <div class="box">
+          <div class="badge">7 • DIAGNOSTIC QUIZ (14 QUESTIONS)</div>
+          <h2>Formulation & Quality Control Quiz</h2>
+          <p>
+            14 comprehensive questions covering AERO-C trials, formulation mass balance, effervescence kinetics, compression, hardness, friability, and Sinha et al. (2024).
+          </p>
+
+          <div class="summary-grid" style="margin-bottom: 8px;">
+            <div class="summary-cell">
+              <span class="summary-lbl">Progress</span>
+              <span class="summary-val mono" id="qCounter">1 / 14</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-lbl">Score</span>
+              <span class="summary-val mono" id="qScore">0 / 14</span>
+            </div>
+          </div>
+
+          <div class="mini-btn-row" id="qFilters">
+            <button class="mini-btn active" data-f="all">All 14</button><button class="mini-btn" data-f="t">Trials &amp; Sticking</button><button class="mini-btn" data-f="f">Formula &amp; Benchmarks</button>
+          </div>
+          <div id="qSummary" style="display:none"></div>
+          <h3 id="qTitle"></h3>
+          <div id="qOptions"></div>
+          <div id="qFeedback" class="msg" style="display: none;"></div>
+          <button class="action-btn" id="qNextBtn" style="display: none;">Next Question</button>
+        </div>
+      </section>
+
+      <!-- 4. THE TEAM -->
+      <section id="team" class="page">
+        <div class="box">
+          <h2>The Team</h2>
+          <p>Tap a team member's name or press <strong>View</strong> to open an animated portrait spotlight.</p>
+
+          <div id="teamList"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="utility-bar">
+      <button class="action-btn ghost" id="toTopBtn">↑ Back to Top</button>
+      <button class="action-btn ghost" id="copyLinkBtn">Copy Page Link</button>
+      <div id="copyMsg" class="mono" aria-live="polite"></div>
+    </footer>
+  </div>
+
+  <!-- Animated Team Member Spotlight Modal -->
+  <div class="modal-backdrop" id="memberModal" role="dialog" aria-modal="true" aria-labelledby="modalMemberName">
+    <div class="modal-card" id="memberModalCard">
+      <img id="modalMemberImg" class="modal-photo" src="" alt="" />
+      <div id="modalMemberMono" class="modal-monogram" style="display: none;"></div>
+      <div id="modalMemberName" class="modal-name"></div>
+      <div class="modal-title">Pharmaceutical Engineer</div>
+      <button class="modal-close" id="closeModalBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. NAVIGATION
+    // =========================================================================
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.page;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(targetId).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (targetId === 'labs') {
+          resizeAllLabCanvases();
+        }
+      });
+    });
+
+    // =========================================================================
+    // 2. INTERACTIVE A-Z STAGES & TRIAL COMPARISON
+    // =========================================================================
+    const stages = [
+      {
+        code: "S1",
+        status: "neutral",
+        tag: "STAGE S1 • DOSAGE SELECTION",
+        title: "Effervescent Tablet Selection",
+        summary: "Selected an effervescent ascorbic acid tablet dosage form to enable rapid carbon dioxide generation and aqueous dispersion prior to ingestion.",
+        rationale: "Acid-base effervescent couples liberate CO₂ gas upon contact with water, accelerating tablet disintegration and improving aqueous dispersion without mechanical stirring.",
+        result: "Effervescent oral tablet format selected."
+      },
+      {
+        code: "S2",
+        status: "neutral",
+        tag: "STAGE S2 • LITERATURE BENCHMARKING",
+        title: "Reference Study Analysis (Sinha et al., 2024)",
+        summary: "Reviewed Sinha et al. (WJPR 13(21), 723–736; DOI: 10.20959/wjpr202421-34240) on direct-compression ascorbic acid effervescent tablets.",
+        rationale: "Ascorbic acid is stable dry but sensitive to moisture; hygroscopic acids and suboptimal powder flow/compactability increase punch adhesion and mechanical defects.",
+        result: "Baseline quality metrics and formulation targets established."
+      },
+      {
+        code: "S3",
+        status: "fail",
+        tag: "STAGE S3 • TRIAL 1 (UNSUCCESSFUL)",
+        title: "Initial Reference Formula Execution",
+        summary: "Attempted initial formulation based on the reference PDF, but execution could not proceed due to unavailability of mannitol and PEG 6000.",
+        rationale: "Absence of mannitol diluent and PEG 6000 lubricant/binder in laboratory stock prevented direct execution of the initial formulation.",
+        result: "Trial 1 failed due to unavailability of mannitol and PEG 6000."
+      },
+      {
+        code: "S4",
+        status: "neutral",
+        tag: "STAGE S4 • EXCIPIENT ADAPTATION",
+        title: "Substitution with Sugar & PEG 4000",
+        summary: "Updated the formulation by replacing mannitol with sugar and replacing PEG 6000 with PEG 4000.",
+        rationale: "Sugar provided an available carbohydrate diluent while PEG 4000 served as a water-soluble lubricant compatible with effervescent aqueous dissolution.",
+        result: "Adapted formulation prepared for 250 g bench trials."
+      },
+      {
+        code: "S5",
+        status: "fail",
+        tag: "STAGE S5 • TRIAL 2 — 250 g (UNSUCCESSFUL)",
+        title: "Liquid Vanilla Addition & Moisture Sticking",
+        summary: "Weighed a 250 g batch, mixed powders, sieved, added liquid vanilla, and mixed again; excessive moisture caused sticking and prevented proper compression.",
+        rationale: "Liquid vanilla introduced free moisture into the powder blend, inducing surface tackiness and sticking risk prior to/during tablet compression.",
+        result: "Trial 2 (250 g) failed due to moisture and punch sticking."
+      },
+      {
+        code: "S6",
+        status: "fail",
+        tag: "STAGE S6 • TRIAL 3 — 250 g (UNSUCCESSFUL)",
+        title: "Dry Re-Run Without Liquid Vanilla",
+        summary: "Executed the 250 g process without liquid vanilla and compressed in the tablet machine; severe sticking and extreme fragility occurred.",
+        rationale: "Without adequate cohesive binding and anti-adherent balance under direct compression, compacts exhibited severe punch sticking and fractured easily.",
+        result: "Trial 3 (250 g) failed due to severe sticking and high fragility."
+      },
+      {
+        code: "S7",
+        status: "fail",
+        tag: "STAGE S7 • TRIAL 4 (UNSUCCESSFUL)",
+        title: "Supervisor Consultation: Partial Sucrose Reduction & Starch",
+        summary: "Following consultation with the supervisor, reduced sugar content and incorporated starch, then repeated processing; minor hardness and sticking issues remained.",
+        rationale: "Partial sucrose reduction with starch addition shifted powder bed behavior toward improved cohesion, though target hardness and sticking-free ejection were not yet fully met.",
+        result: "Trial 4 improved over Trial 3 but retained minor hardness and sticking issues."
+      },
+      {
+        code: "S8",
+        status: "pass",
+        tag: "STAGE S8 • FINAL TRIAL (PASSED)",
+        title: "Final Validated 4.00 g AERO-C Formulation",
+        summary: "Finalized the 4.00 g tablet formulation (247.50 g nominal batch) achieving good hardness, good friability, and no punch sticking.",
+        rationale: "Balanced starch (1,688.89 mg), ascorbic acid (808.08 mg), sodium bicarbonate (767.68 mg), citric acid anhydrous (552.73 mg), PEG 4000 (121.21 mg), and PVP K30 (61.41 mg) achieved cohesive compression without sticking.",
+        result: "Final Trial passed with good hardness, good friability, and zero sticking."
+      }
+    ];
+
+    let activeStage = 0;
+
+    function renderStageInspector() {
+      const strip = document.getElementById('stageStrip');
+      strip.innerHTML = stages.map((st, idx) => {
+        const cls = [
+          'stage-pill-btn',
+          idx === activeStage ? 'active' : '',
+          st.status === 'fail' ? 'is-fail' : (st.status === 'pass' ? 'is-pass' : '')
+        ].join(' ').trim();
+        return `<button class="${cls}" data-idx="${idx}">${st.code}</button>`;
+      }).join('');
+
+      strip.querySelectorAll('.stage-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeStage = parseInt(btn.dataset.idx, 10);
+          renderStageInspector();
+        });
+      });
+
+      const cur = stages[activeStage];
+      const insp = document.getElementById('stageInspector');
+      insp.className = `inspector-card ${cur.status === 'fail' ? 'fail' : (cur.status === 'pass' ? 'pass' : '')}`.trim();
+      const badgeCls = `badge ${cur.status === 'fail' ? 'fail' : (cur.status === 'pass' ? 'pass' : '')}`.trim();
+
+      insp.innerHTML = `
+        <span class="${badgeCls}">${cur.tag}</span>
+        <h3>${cur.title}</h3>
+        <p>${cur.summary}</p>
+        <div class="diag-grid">
+          <div class="diag-item"><span class="diag-lbl">Scientific & Process Rationale</span>${cur.rationale}</div>
+          <div class="diag-item"><span class="diag-lbl">Outcome</span><strong>${cur.result}</strong></div>
+        </div>
+      `;
+    }
+
+    document.getElementById('prevStageBtn').addEventListener('click', () => {
+      activeStage = (activeStage - 1 + stages.length) % stages.length;
+      renderStageInspector();
+    });
+    document.getElementById('nextStageBtn').addEventListener('click', () => {
+      activeStage = (activeStage + 1) % stages.length;
+      renderStageInspector();
+    });
+    renderStageInspector();
+
+    const trialComparisons = {
+      t2: {
+        cls: "fail",
+        badge: "TRIAL 2 • 250 g BATCH • FAILED",
+        title: "Sugar + PEG 4000 + Liquid Vanilla",
+        moisture: "Elevated (liquid vanilla added after sieving)",
+        sticking: "High sticking risk / damp blend unable to compress cleanly",
+        strength: "Not compressed to satisfactory tablet due to moisture"
+      },
+      t3: {
+        cls: "fail",
+        badge: "TRIAL 3 • 250 g BATCH • FAILED",
+        title: "Dry Sugar + PEG 4000 (No Liquid Vanilla)",
+        moisture: "Low / anhydrous (liquid vanilla omitted)",
+        sticking: "Severe punch sticking during compression",
+        strength: "Extreme fragility; broke very easily upon handling"
+      },
+      t4: {
+        cls: "fail",
+        badge: "TRIAL 4 • POST-SUPERVISOR CONSULTATION • IMPROVED",
+        title: "Reduced Sugar + Starch Addition",
+        moisture: "Controlled dry processing after supervisor advice",
+        sticking: "Minor sticking remaining",
+        strength: "Improved over Trial 3, but minor hardness issue persisted"
+      },
+      t5: {
+        cls: "pass",
+        badge: "FINAL TRIAL • 247.50 g BATCH (4.00 g TAB) • PASSED",
+        title: "Optimized Starch + Ascorbic Acid + Effervescent Couple + PEG 4000 + PVP K30",
+        moisture: "Controlled dry formulation",
+        sticking: "No punch sticking",
+        strength: "Good hardness and good friability"
+      }
+    };
+
+    function renderTrialComparison(key) {
+      const t = trialComparisons[key];
+      const card = document.getElementById('trialComparisonCard');
+      card.className = `inspector-card ${t.cls}`;
+      card.innerHTML = `
+        <span class="badge ${t.cls}">${t.badge}</span>
+        <h3>${t.title}</h3>
+        <div class="diag-grid">
+          <div class="diag-item"><span class="diag-lbl">Moisture Condition</span>${t.moisture}</div>
+          <div class="diag-item"><span class="diag-lbl">Punch Sticking</span>${t.sticking}</div>
+          <div class="diag-item"><span class="diag-lbl">Mechanical Integrity</span><strong>${t.strength}</strong></div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.trial-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.trial-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderTrialComparison(btn.dataset.trial);
+      });
+    });
+    renderTrialComparison('t2');
+
+    // =========================================================================
+    // 3. FORMULATION & BATCH SCALER
+    // =========================================================================
+    const NOMINAL_BATCH_G = 247.50;
+    const NOMINAL_TABLETS = 61.875; // 247.50 / 4.00 g
+    const ingredients = [
+      { name: "Ascorbic acid", mgPerTab: 808.08, batchG: 50.00, pct: 20.20, labelMg: 808 },
+      { name: "Starch", mgPerTab: 1688.89, batchG: 104.50, pct: 42.22, labelMg: 1689 },
+      { name: "Sodium bicarbonate", mgPerTab: 767.68, batchG: 47.50, pct: 19.19, labelMg: 768 },
+      { name: "Citric acid anhydrous", mgPerTab: 552.73, batchG: 34.20, pct: 13.82, labelMg: 553 },
+      { name: "PEG 4000", mgPerTab: 121.21, batchG: 7.50, pct: 3.03, labelMg: 121 },
+      { name: "PVP K30", mgPerTab: 61.41, batchG: 3.80, pct: 1.54, labelMg: 61 }
+    ];
+
+    function renderFormula(batchG) {
+      const validG = (!isNaN(batchG) && batchG > 0) ? batchG : NOMINAL_BATCH_G;
+      const scale = validG / NOMINAL_BATCH_G;
+      const theoTabs = validG / 4.0;
+
+      document.getElementById('batchYieldLine').textContent =
+        `Batch: ${validG.toFixed(2)} g → ${theoTabs.toFixed(3)} theoretical tablets (4.00 g each)`;
+
+      document.getElementById('formulaRows').innerHTML = ingredients.map(ing => `
+        <div class="kv-row">
+          <div>
+            <div class="kv-name">${ing.name}</div>
+            <div class="kv-sub mono">${ing.pct.toFixed(2)}% • ${ing.mgPerTab.toFixed(2)} mg/tab (Label: ${ing.labelMg} mg)</div>
+          </div>
+          <div class="kv-val">${(ing.batchG * scale).toFixed(2)} g</div>
+        </div>
+      `).join('');
+    }
+
+    renderFormula(NOMINAL_BATCH_G);
+    let curBatch = NOMINAL_BATCH_G;
+    const batchEl = document.getElementById('batchInput');
+    function setBatch(v) {
+      curBatch = Math.min(5000, Math.max(4, Math.round(v * 100) / 100));
+      batchEl.value = curBatch.toFixed(2); renderFormula(curBatch);
+      document.getElementById('swipeVal').textContent = curBatch.toFixed(2) + ' g';
+    }
+    batchEl.addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isNaN(v) && v > 0) { curBatch = v; renderFormula(v); document.getElementById('swipeVal').textContent = v.toFixed(2) + ' g'; } });
+    document.getElementById('resetBatchBtn').addEventListener('click', () => setBatch(NOMINAL_BATCH_G));
+    document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => setBatch(curBatch + parseFloat(b.dataset.step))));
+    (function () {
+      const pad = document.getElementById('swipePad'); let down = false, lx = 0;
+      pad.addEventListener('pointerdown', e => { down = true; lx = e.clientX; try { pad.setPointerCapture(e.pointerId); } catch (_) {} pad.classList.add('on'); });
+      pad.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - lx; lx = e.clientX; setBatch(curBatch + dx * (Math.abs(dx) > 12 ? .5 : .1)); });
+      const end = () => { down = false; pad.classList.remove('on'); };
+      pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+      pad.addEventListener('keydown', e => { if (e.key === 'ArrowRight') setBatch(curBatch + 1); if (e.key === 'ArrowLeft') setBatch(curBatch - 1); });
+      pad.tabIndex = 0;
+    })();
+    setBatch(NOMINAL_BATCH_G);
+
+    // =========================================================================
+    // 4. INTERACTIVE 3D-PROJECTED PHYSICOCHEMICAL / MECHANICAL LABORATORY
+    //    (shared engine: yaw/pitch 360° orbit, perspective zoom, polygon painter,
+    //     tappable parts -> Micro-Detail Inspector)
+    // =========================================================================
+    (function () {
+      'use strict';
+      const RAD = Math.PI / 180, TAU = Math.PI * 2;
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const sstep = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+      const wrap = a => ((a % 360) + 360) % 360;
+      const rgb = (c, f, a) => 'rgba(' + Math.min(255, c[0] * f | 0) + ',' + Math.min(255, c[1] * f | 0) + ',' + Math.min(255, c[2] * f | 0) + ',' + (a == null ? 1 : a) + ')';
+      const STEEL = [178, 188, 204], DARK = [52, 62, 80], GOLD = [196, 164, 107], CREAM = [244, 238, 222];
+      const $ = id => document.getElementById(id);
+      const scenes = [];
+      const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+      function mkScene(id, o) {
+        const cv = $(id + 'Cv');
+        const S = { id, cv, g: cv.getContext('2d'), o, yaw: o.yaw, pitch: o.pitch, zoom: 1, W: 320, H: 340, base: 1, dpr: 1,
+          q: [], tags: [], labels: [], sel: null, foc: o.c.slice(), vis: true };
+        S.resize = function () {
+          const r = cv.getBoundingClientRect();
+          S.W = Math.max(240, Math.floor(r.width || 320)); S.H = 340;
+          S.dpr = Math.min(2, window.devicePixelRatio || 1);
+          cv.width = S.W * S.dpr; cv.height = S.H * S.dpr; cv.style.height = S.H + 'px';
+          S.base = S.W / o.ref;
+        };
+        S.p = function (x, y, z) {
+          x -= S.foc[0]; y -= S.foc[1]; z -= S.foc[2];
+          const a = S.yaw * RAD, b = S.pitch * RAD;
+          const X = x * Math.cos(a) - z * Math.sin(a), Z = x * Math.sin(a) + z * Math.cos(a);
+          const Y = y * Math.cos(b) - Z * Math.sin(b), D = y * Math.sin(b) + Z * Math.cos(b);
+          const k = 600 / (600 - D), s = S.zoom * S.base * k;
+          return [S.W / 2 + X * s, S.H / 2 - Y * s, D, s];
+        };
+        S.poly = function (pts, fill, stroke, bias, lw) {
+          const P = pts.map(p => S.p(p[0], p[1], p[2]));
+          let d = 0; P.forEach(q => d += q[2]); d /= P.length;
+          S.q.push({ P, d: bias != null ? bias : d, fill, stroke, lw });
+        };
+        S.dot = function (x, y, z, r, fill, stroke) {
+          const P = S.p(x, y, z); S.q.push({ c: P, rad: Math.max(0.6, r * P[3]), d: P[2], fill, stroke });
+        };
+        S.line = (a, b, col, lw, bias) => S.poly([a, b], null, col, bias, lw);
+        S.ring = function (cx, cy, cz, r, ax, col, lw, n, bias) {
+          n = n || 28; const pts = [];
+          for (let i = 0; i < n; i++) { const t = i / n * TAU, c = Math.cos(t) * r, s = Math.sin(t) * r;
+            pts.push(ax === 'y' ? [cx + c, cy, cz + s] : [cx + c, cy + s, cz]); }
+          S.poly(pts, null, col, bias, lw);
+        };
+        S.cyl = function (cx, cy, cz, r, a0, a1, col, op) {
+          op = op || {}; const n = op.n || 12, ax = op.axis || 'y', al = op.a == null ? 1 : op.a, st = op.st || null, bias = op.bias, ya = S.yaw * RAD;
+          const pt = (i, a) => { const t = i / n * TAU, c = Math.cos(t) * r, s = Math.sin(t) * r;
+            return ax === 'y' ? [cx + c, a, cz + s] : ax === 'z' ? [cx + c, cy + s, a] : [a, cy + c, cz + s]; };
+          for (let i = 0; i < n; i++) {
+            const nm = (i + .5) / n * TAU;
+            const xv = ax === 'y' ? Math.cos(nm + ya) : ax === 'z' ? Math.cos(nm) * Math.cos(ya) : -Math.sin(nm) * Math.sin(ya);
+            S.poly([pt(i, a0), pt(i + 1, a0), pt(i + 1, a1), pt(i, a1)], rgb(col, .8 + .28 * xv, al), st, bias);
+          }
+          if (op.caps !== 'none') {
+            const top = [], bot = [];
+            for (let i = 0; i < n; i++) { top.push(pt(i, a1)); bot.push(pt(i, a0)); }
+            if (op.caps !== 'top') S.poly(bot, rgb(col, .62, al), st, bias);
+            if (op.caps !== 'bottom') S.poly(top, rgb(col, 1.08, al), st, bias);
+          }
+        };
+        S.rbox = function (cx, cz, rot, x0, x1, y0, y1, z0, z1, col, al, bias) {
+          const c = Math.cos(rot * RAD), s = Math.sin(rot * RAD);
+          const T = (x, y, z) => [cx + x * c - z * s, y, cz + x * s + z * c];
+          const v = [T(x0, y0, z0), T(x1, y0, z0), T(x1, y1, z0), T(x0, y1, z0), T(x0, y0, z1), T(x1, y0, z1), T(x1, y1, z1), T(x0, y1, z1)];
+          [[0, 1, 2, 3, .7], [4, 5, 6, 7, .92], [0, 1, 5, 4, .55], [3, 2, 6, 7, 1.08], [0, 3, 7, 4, .66], [1, 2, 6, 5, .82]].forEach(f =>
+            S.poly([v[f[0]], v[f[1]], v[f[2]], v[f[3]]], rgb(col, f[4], al), 'rgba(15,37,68,.4)', bias));
+        };
+        S.box = (x0, x1, y0, y1, z0, z1, col, al, bias) => S.rbox(0, 0, 0, x0, x1, y0, y1, z0, z1, col, al, bias);
+        S.prism = function (pp, z0, z1, col, ox, oy, al) {
+          const n = pp.length, ya = S.yaw * RAD;
+          for (let i = 0; i < n; i++) {
+            const a = pp[i], b = pp[(i + 1) % n], ang = Math.atan2(-(b[0] - a[0]), b[1] - a[1]);
+            S.poly([[a[0] + ox, a[1] + oy, z0], [b[0] + ox, b[1] + oy, z0], [b[0] + ox, b[1] + oy, z1], [a[0] + ox, a[1] + oy, z1]], rgb(col, .8 + .25 * Math.cos(ang + ya), al), 'rgba(15,37,68,.3)');
+          }
+          S.poly(pp.map(p => [p[0] + ox, p[1] + oy, z0]), rgb(col, .6, al));
+          S.poly(pp.map(p => [p[0] + ox, p[1] + oy, z1]), rgb(col, 1.05, al), 'rgba(15,37,68,.45)');
+        };
+        S.tag = function (key, x, y, z, r) { const P = S.p(x, y, z); S.tags.push({ key, x: P[0], y: P[1], r: Math.max(18, (r || 10) * P[3]) }); };
+        S.lbl = function (x, y, z, t, dx, dy) { const P = S.p(x, y, z); S.labels.push({ x: P[0], y: P[1], t, dx: dx == null ? 20 : dx, dy: dy == null ? -18 : dy }); };
+        S.flush = function () {
+          const g = S.g; S.q.sort((a, b) => a.d - b.d);
+          for (const q of S.q) {
+            g.beginPath();
+            if (q.c) { g.arc(q.c[0], q.c[1], q.rad, 0, TAU); }
+            else { q.P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (q.P.length > 2) g.closePath(); }
+            if (q.fill) { g.fillStyle = q.fill; g.fill(); }
+            if (q.stroke) { g.strokeStyle = q.stroke; g.lineWidth = q.lw || 1; g.stroke(); }
+          }
+          S.q.length = 0;
+        };
+        S.overlay = function () {
+          const g = S.g;
+          g.font = '600 10px Inter, sans-serif'; g.textBaseline = 'middle';
+          S.labels.forEach(L => {
+            const w = g.measureText(L.t).width + 10;
+            const lx = clamp(L.x + L.dx - (L.dx < 0 ? w : 0), 3, S.W - w - 3), ly = clamp(L.y + L.dy, 10, S.H - 10);
+            g.strokeStyle = 'rgba(15,37,68,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(L.x, L.y); g.lineTo(lx + (L.dx < 0 ? w : 0), ly); g.stroke();
+            g.fillStyle = 'rgba(15,37,68,.92)'; g.fillRect(lx, ly - 8, w, 16);
+            g.fillStyle = '#fff'; g.fillText(L.t, lx + 5, ly);
+          });
+          S.tags.forEach(t => {
+            g.beginPath(); g.arc(t.x, t.y, 7, 0, TAU); g.fillStyle = 'rgba(196,164,107,.95)'; g.fill();
+            g.lineWidth = 1.5; g.strokeStyle = '#0F2544'; g.stroke();
+            g.fillStyle = '#0F2544'; g.fillRect(t.x - 3, t.y - .75, 6, 1.5); g.fillRect(t.x - .75, t.y - 3, 1.5, 6);
+            if (S.sel === t.key) { g.beginPath(); g.arc(t.x, t.y, 13, 0, TAU); g.strokeStyle = '#0F2544'; g.lineWidth = 2; g.stroke(); }
+          });
+        };
+        S.hit = function (x, y) {
+          let best = null, bd = 1e9;
+          S.tags.forEach(t => { const d = Math.hypot(t.x - x, t.y - y); if (d <= t.r && d < bd) { bd = d; best = t; } });
+          if (best) { S.sel = best.key; showPart(S, best.key); }
+        };
+        S.setZoom = function (z) { S.zoom = clamp(z, 0.8, 3.6); S.sync && S.sync(); };
+        S.frame = function (dt) {
+          const g = S.g;
+          if (S.orbit) { S.yaw = wrap(S.yaw + 30 * dt); S.sync && S.sync(); } g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+          const gr = g.createLinearGradient(0, 0, 0, S.H); gr.addColorStop(0, '#FBF9F4'); gr.addColorStop(1, '#E4E8EF');
+          g.fillStyle = gr; g.fillRect(0, 0, S.W, S.H);
+          const tgt = (S.zoom > 1.25 && S.sel && o.selPos) ? (o.selPos(S.sel) || o.c) : o.c;
+          for (let i = 0; i < 3; i++) S.foc[i] = lerp(S.foc[i], tgt[i], clamp(dt * 6, 0, 1));
+          S.tags.length = 0; S.labels.length = 0;
+          o.draw(S, dt); S.flush(); S.overlay(); o.hud && o.hud(S);
+        };
+        scenes.push(S);
+        return S;
+      }
+
+      function showPart(S, key) {
+        const p = S.o.parts[key]; if (!p) return;
+        $(S.id + 'I').innerHTML = '<strong>' + p.t + '</strong><p><b>Geometry.</b> ' + p.g + '</p><p><b>Function.</b> ' + p.f + '</p><p><b>Relevance to AERO-C.</b> ' + p.a + '</p>';
+        $(S.id + 'Chips').querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.key === key));
+      }
+
+      function labBox(id, badge, title, intro, custom) {
+        return '<div class="box lab-box" id="' + id + '"><div class="badge">' + badge + '</div><h2>' + title + '</h2><p>' + intro + '</p>' +
+          '<div class="lab-stage-wrap"><canvas id="' + id + 'Cv" class="lab-canvas" style="touch-action:pan-y;height:340px"></canvas></div>' +
+          '<div class="cam-grid">' +
+          '<label>Azimuth<input type="range" id="' + id + 'Y" min="0" max="360" value="0"><b id="' + id + 'Yv"></b></label>' +
+          '<label>Elevation<input type="range" id="' + id + 'P" min="-5" max="80" value="25"><b id="' + id + 'Pv"></b></label>' +
+          '<label>Zoom<input type="range" id="' + id + 'Z" min="0.8" max="3.6" step="0.05" value="1"><b id="' + id + 'Zv"></b></label></div>' +
+          '<div class="mini-btn-row"><button class="mini-btn" id="' + id + 'Zm">Zoom −</button><button class="mini-btn" id="' + id + 'Zp">Zoom +</button><button class="mini-btn" id="' + id + 'Rv">Reset 360° View</button><button class="mini-btn" id="' + id + 'Orb">360° Orbit Sweep</button></div><div class="chip-row" id="' + id + 'Chips"></div>' +
+          custom + '<div class="summary-grid" id="' + id + 'R"></div>' +
+          '<div class="inspector-card micro" id="' + id + 'I"><strong>Micro-Detail Inspector</strong><p>Tap a gold <b>+</b> marker on the model to inspect that sub-part: exact geometry, function, and relevance to AERO-C. Drag to orbit (360°), pinch / wheel / slider to zoom — micro-callouts appear as zoom increases.</p></div></div>';
+      }
+      const btn = (id, t, cls) => '<button class="mini-btn ' + (cls || '') + '" id="' + id + '">' + t + '</button>';
+      const cell = (l, v, id) => '<div class="summary-cell"><span class="summary-lbl">' + l + '</span><span class="summary-val mono" id="' + id + '">' + v + '</span></div>';
+      const setR = (S, id, v) => { const e = $(S.id + id); if (e && e.textContent !== v) e.textContent = v; };
+
+      function wire(S) {
+        const id = S.id, cv = S.cv;
+        const Y = $(id + 'Y'), P = $(id + 'P'), Z = $(id + 'Z');
+        S.sync = function () {
+          Y.value = Math.round(S.yaw); P.value = Math.round(S.pitch); Z.value = S.zoom;
+          $(id + 'Yv').textContent = Math.round(S.yaw) + '°'; $(id + 'Pv').textContent = Math.round(S.pitch) + '°'; $(id + 'Zv').textContent = S.zoom.toFixed(2) + '×';
+        };
+        Y.oninput = () => { S.yaw = +Y.value; S.sync(); };
+        P.oninput = () => { S.pitch = +P.value; S.sync(); };
+        Z.oninput = () => { S.zoom = +Z.value; S.sync(); };
+        $(id + 'Zp').onclick = () => S.setZoom(S.zoom * 1.25);
+        $(id + 'Zm').onclick = () => S.setZoom(S.zoom / 1.25);
+        $(id + 'Rv').onclick = () => { S.yaw = S.o.yaw; S.pitch = S.o.pitch; S.zoom = 1; S.sel = null; S.sync(); };
+        const pts = new Map(); let moved = 0, pd = 0;
+        const d2 = () => { const a = [...pts.values()]; return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); };
+        cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; if (pts.size === 2) pd = d2(); });
+        cv.addEventListener('pointermove', e => {
+          if (!pts.has(e.pointerId)) return;
+          const o = pts.get(e.pointerId), dx = e.clientX - o[0], dy = e.clientY - o[1];
+          pts.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+          if (pts.size === 2) { const d = d2(); if (pd) S.setZoom(S.zoom * d / pd); pd = d; }
+          else { S.yaw = wrap(S.yaw + dx * .8); S.pitch = clamp(S.pitch + dy * .4, -5, 80); S.sync(); }
+        });
+        const up = e => { if (pts.size === 1 && moved < 8 && e.type === 'pointerup') { const r = cv.getBoundingClientRect(); S.hit(e.clientX - r.left, e.clientY - r.top); } pts.delete(e.pointerId); pd = 0; };
+        cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+        cv.addEventListener('wheel', e => { e.preventDefault(); S.setZoom(S.zoom * (e.deltaY < 0 ? 1.1 : .9)); }, { passive: false });
+        $(id + 'Orb').onclick = e => { S.orbit = !S.orbit; e.target.classList.toggle('active', S.orbit); };
+        const cr = $(id + 'Chips');
+        Object.keys(S.o.parts).forEach(k => {
+          const b = document.createElement('button'); b.className = 'chip'; b.dataset.key = k; b.textContent = S.o.parts[k].t;
+          b.onclick = () => { S.sel = k; showPart(S, k); S.setZoom(Math.max(S.zoom, 1.8)); };
+          cr.appendChild(b);
+        });
+        S.sync();
+      }
+
+      // 2-D inset panel helper
+      function inset(S, w, h, title) {
+        const g = S.g, x = S.W - w - 6, y = 6;
+        g.fillStyle = 'rgba(255,255,255,.94)'; g.fillRect(x, y, w, h);
+        g.strokeStyle = '#0F2544'; g.lineWidth = 1.2; g.strokeRect(x, y, w, h);
+        g.fillStyle = '#0F2544'; g.fillRect(x, y, w, 13);
+        g.fillStyle = '#fff'; g.font = '700 8.5px Inter, sans-serif'; g.textBaseline = 'middle'; g.fillText(title, x + 4, y + 7);
+        return { x, y: y + 13, w, h: h - 13 };
+      }
+      const txt = (g, t, x, y, c, f) => { g.fillStyle = c || '#0F2544'; g.font = f || '600 9px Inter, sans-serif'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+
+      // ======================= LAB 1: ROTARY PRESS =======================
+      const press = (function () {
+        const R = 100, N = 12, ST = 360 / N;
+        const st = { t: 0, spin: true, mode: 0, speed: 1 };
+        const M = [
+          { n: 'Optimized AERO-C run', Tm: 7.2, Tp: 13, Fp: 3.5, Fm: 14.2, pw: CREAM },
+          { n: 'Moisture / tackiness sticking', Tm: 7.2, Tp: 13, Fp: 3.5, Fm: 14.2, pw: [226, 198, 138] },
+          { n: 'Dry low-cohesion fragility', Tm: 9.8, Tp: 15, Fp: 2.2, Fm: 7.4, pw: [236, 236, 234] }
+        ];
+        const kf = (p, K) => { p = wrap(p); for (let i = 0; i < K.length - 1; i++) if (p <= K[i + 1][0]) return lerp(K[i][1], K[i + 1][1], sstep((p - K[i][0]) / (K[i + 1][0] - K[i][0]))); return K[K.length - 1][1]; };
+        const yLf = p => kf(p, [[0, -12], [15, 0], [50, 0], [60, -4], [150, -26], [200, -26], [225, -22], [345, -22], [360, -12]]);
+        const yUf = (p, m) => kf(p, [[0, 34], [238, 34], [265, -22 + m.Tp], [290, -22 + m.Tp + 2.5], [315, -22 + m.Tm], [338, 6], [352, 34], [360, 34]]);
+        const colTop = (p, yu, m) => { p = wrap(p); if (p >= 160 && p < 238) return 0; if (p >= 238 && p <= 315) return Math.min(0, yu); if (p > 315 && p <= 338) return -22 + m.Tm * 1.04; if (p > 338 || p < 50) return yLf(p) + m.Tm * 1.04; return null; };
+        const stage = p => { p = wrap(p); return p >= 150 && p < 215 ? 'Die-bore fill' : p >= 215 && p < 240 ? 'Dosing / scraping' : p >= 240 && p < 285 ? 'Pre-compression' : p >= 285 && p < 332 ? 'Main compression' : (p >= 332 || p < 50) ? 'Ejection' : 'Take-off / return'; };
+        const force = (p, m) => m.Fp * Math.exp(-Math.pow((wrap(p) - 265) / 6, 2)) + m.Fm * Math.exp(-Math.pow((wrap(p) - 315) / 6, 2));
+        const pos = (p, r, y) => [r * Math.cos(p * RAD), y, r * Math.sin(p * RAD)];
+        const circ = (x, y, z, r, n) => { const a = []; for (let i = 0; i < n; i++) a.push([x + r * Math.cos(i / n * TAU), y, z + r * Math.sin(i / n * TAU)]); return a; };
+
+        const parts = {
+          feed: { t: 'Feed Frame & Powder Hopper', g: 'Gravity hopper discharging into a stationary open-bottom feed frame spanning ≈ 2–3 die pitches; a driven paddle shears the blend into the die bores while the lower punches sit at the maximum depth of the lower cam (fill depth).', f: 'Volumetric die-bore filling: tablet mass = bore area × fill depth × fill density. The dosing scraper then lets the lower punch rise a few mm so excess powder is swept back and the bore is struck level with the die table.', a: 'The 4.00 g AERO-C blend (starch-rich, PEG 4000 / PVP K30 modified) must flow uniformly. Moisture raises cohesion and bridging in the frame; a dry, low-cohesion blend segregates and under-fills, both of which appear as weight variation.' },
+          punch: { t: 'Upper & Lower Punches (Tip, Land, Barrel)', g: 'Head (cam-engaged) → barrel (guided in the turret bore) → neck → land (short cylindrical band at the tip) → working face with cup concavity and edge bevel. Tip-to-die radial clearance is of the order of tens of micrometres.', f: 'Transmit axial force from the rollers to the powder column and define face geometry. Clearance must be tight enough to avoid powder ingress yet loose enough to slide; the land controls flash and edge stress.', a: 'Acid–bicarbonate blends are hygroscopic: moisture pick-up forms a film on the punch face (sticking / picking). Edge bevel and cup depth govern axial stress gradients that drive capping and lamination in a fragile compact.' },
+          die: { t: 'Die Table & Die Bores', g: 'Hardened die inserts press-fitted into the turret table; polished cylindrical bore with a small entry relief. The glass-like turret table here is rendered translucent so lower punches are visible beneath.', f: 'Defines tablet diameter and confines the powder column. Radial stress from Poisson expansion creates wall friction; when the compact exits the bore it expands elastically, the usual origin of lamination.', a: 'PEG 4000 acts as a boundary lubricant to reduce die-wall friction and ejection force for the 4.00 g compact; insufficient lubrication raises ejection stress and sticking tendency.' },
+          roll: { t: 'Compression Rollers & Cam Tracks', g: 'Pre-compression roller (smaller, lower force, longer relative dwell) followed by the main compression roller (larger, peak force); matching lower rollers react the load. Upper and lower cam tracks (gold rails) set punch vertical displacement.', f: 'Pre-compression de-aerates and consolidates the bed; main compression reaches peak force and densification. Dwell time ≈ contact length ÷ peripheral velocity; elastic recovery follows force release.', a: 'Entrained air in a low-bulk-density effervescent blend can cap the tablet if main force is applied too quickly; pre-compression mitigates this. The compact must keep enough porosity for the 62 s effervescence target while reaching the 9.83 Kp benchmark.' },
+          eject: { t: 'Ejection Cam & Take-Off Blade', g: 'Ramped ejection cam lifts the lower punch until its face is flush with the die table; a fixed angled take-off blade deflects the tablet onto the discharge chute.', f: 'Pushes the compact out of the bore against wall friction (ejection force), then clears it from the table. Capping or lamination commonly reveals itself here as elastic recovery relaxes.', a: 'Optimized run: intact, smooth 4.00 g tablet. Sticking mode: face adhesion and surface pitting. Dry-fragility mode: low interparticulate cohesion produces lamination cracks and crumbling at the blade.' }
+        };
+
+        function draw(S, dt) {
+          if (st.spin) st.t = wrap(st.t + 30 * st.speed * dt);
+          const m = M[st.mode];
+          // fixed table + plate (translucent, drawn first)
+          S.cyl(0, 0, 0, 128, -52, -46, [150, 160, 176], { n: 36, a: .22, bias: -1e5 });
+          S.cyl(0, 0, 0, 128, -12, 0, [168, 180, 196], { n: 36, a: .38, bias: -1e5 });
+          S.cyl(0, 0, 0, 14, -92, 34, [130, 140, 158], { n: 12 });
+          // cam tracks
+          for (let p = 0; p < 360; p += 6) {
+            const a = pos(p, R, yUf(p, m) + 46), b = pos(p + 6, R, yUf(p + 6, m) + 46);
+            S.line(a, b, 'rgba(196,164,107,.95)', 2);
+            const c = pos(p, R, yLf(p) - 46), d = pos(p + 6, R, yLf(p + 6) - 46);
+            S.line(c, d, 'rgba(196,164,107,.95)', 2);
+          }
+          // fixed hardware
+          const fp = pos(182, R, 0);
+          S.rbox(fp[0], fp[2], 182, -16, 16, 1, 14, -34, 34, [122, 136, 158], .55);
+          S.cyl(fp[0], 0, fp[2], 20, 14, 52, [150, 170, 200], { n: 14, a: .55 });
+          S.rbox(fp[0], fp[2], 182 + st.t * 2, -12, 12, 2, 8, -1.5, 1.5, DARK);
+          const sp = pos(218, R, 0); S.rbox(sp[0], sp[2], 218, -14, 14, 0, 3, -.8, .8, [90, 100, 120]);
+          const bp = pos(47, R, 0); S.rbox(bp[0], bp[2], 77, -26, 26, 0, 9, -1, 1, [96, 108, 130]);
+          const cp = pos(55, 150, -7); S.rbox(cp[0], cp[2], 55, -30, 30, -2, 0, -14, 14, [160, 170, 186], .8);
+          const pr = pos(265, R, 0), mr = pos(315, R, 0);
+          S.rbox(pr[0], pr[2], 265, -12, 12, -22 + m.Tp + 46, -22 + m.Tp + 60, -11, 11, [112, 122, 140]);
+          S.rbox(mr[0], mr[2], 315, -12, 12, -22 + m.Tm + 46, -22 + m.Tm + 64, -15, 15, [112, 122, 140]);
+          S.rbox(pr[0], pr[2], 265, -12, 12, -84, -68, -11, 11, [112, 122, 140]);
+          S.rbox(mr[0], mr[2], 315, -12, 12, -84, -68, -15, 15, [112, 122, 140]);
+          // stations
+          const Tt = m.Tm * 1.04;
+          for (let i = 0; i < N; i++) {
+            const p = wrap(st.t + i * ST), a = p * RAD, x = R * Math.cos(a), z = R * Math.sin(a);
+            const yl = yLf(p), yu = yUf(p, m), top = colTop(p, yu, m);
+            S.poly(circ(x, .3, z, 9.2, 14), top == null ? 'rgba(28,36,50,.9)' : rgb(m.pw, .95), 'rgba(15,37,68,.7)', -9e4);
+            S.cyl(x, 0, z, 8.4, yl - 38, yl, STEEL, { n: 8 }); S.cyl(x, 0, z, 11, yl - 46, yl - 38, STEEL, { n: 8 });
+            if (top != null && !(p >= 47 && p < 50)) S.cyl(x, 0, z, 8.2, yl, top, m.pw, { n: 10 });
+            S.cyl(x, 0, z, 8.4, yu, yu + 38, STEEL, { n: 8 }); S.cyl(x, 0, z, 11, yu + 38, yu + 46, STEEL, { n: 8 });
+            S.cyl(x, 0, z, 8.7, yu, yu + 3, [140, 150, 168], { n: 8 });
+            if (st.mode === 1 && (p >= 270 || p < 238)) S.cyl(x, 0, z, 8.7, yu - 1, yu, [214, 178, 104], { n: 8 });
+            if (p > 338 || p < 50) {
+              const ty = yl + Tt;
+              if (st.mode === 2 && p < 50) S.line([x - 8, yl + Tt * .55, z], [x + 8, yl + Tt * .42, z + 1], 'rgba(200,40,30,.95)', 2);
+              if (st.mode === 1 && p < 50) { S.dot(x - 3, ty + .2, z - 2, 1.3, 'rgba(140,100,40,.9)'); S.dot(x + 3, ty + .2, z + 3, 1.1, 'rgba(140,100,40,.9)'); }
+            }
+            if (p >= 47 && p < 62) {
+              const u = (p - 47) / 15, rr = R + u * 60, yy = u > .45 ? -(u - .45) * 140 : 0, px = rr * Math.cos(a), pz = rr * Math.sin(a);
+              if (st.mode === 2) { for (let k = 0; k < 3; k++) S.rbox(px + k * 3 - 3, pz + (k - 1) * 4, 20 * k, -2.5, 2.5, yy + k, yy + 3 + k, -2.5, 2.5, m.pw); }
+              else S.cyl(px, 0, pz, 8.2, yy, yy + Tt, m.pw, { n: 10 });
+            }
+            if (i === 0) st.trk = { p, x, z, yl, yu, top };
+          }
+          const tk = st.trk;
+          S.tag('feed', fp[0], 22, fp[2], 14);
+          S.tag('punch', tk.x, tk.yu + 20, tk.z, 11);
+          const dp = pos(100, R, 0); S.tag('die', dp[0], 0, dp[2], 10);
+          S.tag('roll', mr[0], -22 + m.Tm + 58, mr[2], 14); S.tag('roll', pr[0], -22 + m.Tp + 54, pr[2], 12);
+          S.tag('eject', bp[0], 10, bp[2], 10);
+          if (S.zoom >= 1.5) { S.lbl(tk.x + 8.7, tk.yu + 1.5, tk.z, 'Punch tip land', 26, -24); S.lbl(tk.x, tk.yl - 46, tk.z, 'Lower cam track', 24, 20); }
+          if (S.zoom >= 1.7) S.lbl(fp[0], 6, fp[2], 'Feed-frame paddle', -26, 22);
+          if (S.zoom >= 1.9) S.lbl(tk.x - 3, tk.yu, tk.z, 'Cup concavity / bevel', -26, -30);
+          if (S.zoom >= 2.3) S.lbl(tk.x + 9, 0, tk.z, 'Die-bore wall clearance', 28, 30);
+          // readouts
+          const F = force(tk.p, m), T = tk.top == null ? NaN : tk.top - tk.yl;
+          setR(S, 'c0', m.n); setR(S, 'c1', stage(tk.p)); setR(S, 'c2', F.toFixed(1) + ' kN');
+          setR(S, 'c3', (22 / m.Tm).toFixed(2) + ' : 1');
+        }
+        function hud(S) {
+          if (S.zoom < 1.1) return;
+          const m = M[st.mode], tk = st.trk, g = S.g, W = 104, Hh = 134;
+          const b = inset(S, W, Hh, 'STATION 1 · SECTION'), k = 1.5, cx = b.x + W / 2, yT = b.y + 58;
+          const Y = y => yT - y * k;
+          g.fillStyle = '#3A4558'; g.fillRect(cx - 40, Y(0), 31, 34 * k); g.fillRect(cx + 9, Y(0), 31, 34 * k);
+          const col = tk.top;
+          if (col != null) { g.fillStyle = rgb(m.pw, .98); g.fillRect(cx - 8.4 * k * .96, Y(col), 16.2 * k, (col - tk.yl) * k); }
+          g.fillStyle = '#B2BCCC'; g.fillRect(cx - 8.4 * k * .96, Y(tk.yl - 30), 16.2 * k, 30 * k);
+          g.fillRect(cx - 8.4 * k * .96, Y(tk.yu + 28), 16.2 * k, 28 * k);
+          g.fillStyle = '#8D98AC'; g.fillRect(cx - 8.4 * k * .96, Y(tk.yu + 3), 16.2 * k, 3 * k);
+          if (st.mode === 1 && (tk.p >= 270 || tk.p < 238)) { g.fillStyle = '#D6B268'; g.fillRect(cx - 8.4 * k * .96, Y(tk.yu), 16.2 * k, 1.6); }
+          txt(g, stage(tk.p), b.x + 4, b.y + 6, '#0F2544', '700 9px Inter, sans-serif');
+          txt(g, 'F ' + force(tk.p, m).toFixed(1) + ' kN', b.x + 4, b.y + Hh - 22, '#7F1D1D', '700 9px JetBrains Mono, monospace');
+          txt(g, 'φ ' + Math.round(tk.p) + '°', b.x + 4, b.y + Hh - 11, '#475569', '600 9px JetBrains Mono, monospace');
+          if (S.zoom >= 1.6) { txt(g, 'land', cx + 14, Y(tk.yu + 1.5), '#0F2544', '600 8px Inter'); }
+          if (S.zoom >= 2.3) { txt(g, 'clearance', b.x + 2, Y(-3), '#7F1D1D', '600 8px Inter'); }
+        }
+        const html = labBox('lab1', '1 • ROTARY TABLET PRESS', 'Multi-Station Turret & Cam-Track Mechanism',
+          'Twelve-station turret: volumetric die-bore fill, dosing/leveling, pre-compression and main compression through cam-guided punch displacement, then ejection and take-off. Station 1 is tracked in the live cross-section inset.',
+          '<div class="mini-btn-row">' + btn('l1Spin', 'Pause', 'active') + btn('l1Step', 'Index +1 Station') + btn('l1Spd', 'Speed 1×') + '</div>' +
+          '<div class="mini-btn-row">' + btn('l1m0', 'Optimized AERO-C', 'active') + btn('l1m1', 'Moisture / Sticking') + btn('l1m2', 'Dry Fragility') + '</div>' +
+          '<div class="mini-btn-row" style="display:none"></div>');
+        const post = '';
+        return {
+          html, init() {
+            const S = mkScene('lab1', { ref: 300, c: [0, -10, 0], yaw: 20, pitch: 38, draw, hud, parts, selPos: k => ({ feed: pos(182, R, 20), punch: [st.trk.x, st.trk.yu + 10, st.trk.z], die: pos(100, R, 0), roll: pos(315, R, 10), eject: pos(47, R, 4) })[k] });
+            S.sel = null; wire(S);
+            $('S1cells') && 0;
+            $('lab1R').innerHTML = cell('Process state', '', 'lab1c0') + cell('Station 1 stage', '', 'lab1c1') + cell('Live force F', '', 'lab1c2') + cell('Fill : thickness', '', 'lab1c3');
+            $('l1Spin').onclick = e => { st.spin = !st.spin; e.target.textContent = st.spin ? 'Pause' : 'Spin'; e.target.classList.toggle('active', st.spin); };
+            $('l1Step').onclick = () => { st.spin = false; $('l1Spin').textContent = 'Spin'; $('l1Spin').classList.remove('active'); st.t = wrap(st.t + ST); };
+            $('l1Spd').onclick = e => { st.speed = st.speed === 1 ? 3 : 1; e.target.textContent = 'Speed ' + st.speed + '×'; };
+            [0, 1, 2].forEach(i => $('l1m' + i).onclick = () => { st.mode = i; [0, 1, 2].forEach(j => $('l1m' + j).classList.toggle('active', j === i)); });
+          }
+        };
+      })();
+
+      // ======================= LAB 2: EFFERVESCENCE BEAKER =======================
+      const beaker = (function () {
+        const H2O = 62, BH = 92, BR = 36, T_END = 62.0, TR0 = 13, TH0 = 8, NCO2 = 9.138;
+        const st = { t: 0, drop: false, run: false, speed: 1, y: 150, vy: 0, inw: false, bub: [], sol: [], foam: [], acc: 0, seed: 1 };
+        const fOf = t => { const u = clamp(t / T_END, 0, 1); return 1 - Math.pow(1 - u, 1.6); };
+        const rateOf = t => t >= T_END ? 0 : 1.6 / T_END * Math.pow(1 - clamp(t / T_END, 0, .999), .6);
+        const phOf = f => 5.58 + 1.42 * Math.pow(1 - f, 2.2);
+        const rnd = () => { st.seed = (st.seed * 16807) % 2147483647; return st.seed / 2147483647; };
+        const dims = f => { const u = Math.max(0, 1 - f); return { r: TR0 * Math.sqrt(u), h: TH0 * Math.sqrt(u), u }; };
+
+        const parts = {
+          beaker: { t: 'Graduated Borosilicate Beaker & 200 mL Meniscus', g: 'Cylindrical borosilicate vessel with graduation marks every 50 mL; the 200 mL fill line (gold ring) is the meniscus used for every run. Inner diameter ≈ 2 × the tablet diameter, so wall effects on plume rise are small.', f: 'Defines the aqueous volume (sink condition for the soluble fraction) and allows visual observation of the end-point — cessation of CO₂ evolution and a clear/dispersed solution.', a: 'Effervescence time is recorded in 200 mL of water; the simulated end-point is anchored to the Sinha et al. (2024) F4 value of 62.0 ± 3.00 s.' },
+          tablet: { t: '4.00 g Effervescent Tablet Matrix', g: 'Compact of ascorbic acid (808.08 mg), citric acid anhydrous (552.73 mg), sodium bicarbonate (767.68 mg), starch (1,688.89 mg), PEG 4000 and PVP K30. Radius and thickness shrink as the reactive mass is consumed (shrinking-core approximation).', f: 'On wetting, dissolved acids protonate bicarbonate (HCO₃⁻ + H⁺ → H₂O + CO₂↑). Gas nucleation at the solid–liquid interface erodes the surface; starch disperses as an insoluble matrix; PEG 4000 and PVP K30 dissolve and bind.', a: 'Bicarbonate (≈ 9.14 mmol) is the limiting reagent against ≈ 13.2 mmol of titratable acid, so ≈ 9.14 mmol CO₂ (≈ 224 mL at 25 °C) is the stoichiometric ceiling.' },
+          plume: { t: 'Acid–Bicarbonate Reaction & CO₂ Bubble Plume', g: 'Bubbles nucleate at heterogeneous sites on the tablet surface (≈ 0.7–2.2 scene-units), grow by mass transfer and rise at a velocity rising with radius, then burst at the meniscus as foam.', f: 'The rising plume stirs the bulk, thins the diffusion boundary layer and accelerates erosion — a positive feedback that makes the initial rate highest.', a: 'Plume intensity tracks the gas-evolution rate: it decays as acid or bicarbonate is exhausted, which defines the effervescence end-point.' },
+          bulk: { t: 'Bulk Aqueous Phase & pH / Dispersion Profile', g: '200 mL well-mixed phase; the tint shifts from clear to milky as starch and soluble excipients disperse. Solution pH is shown in the readout.', f: 'Receives dissolved ascorbate/citrate species; pH falls from neutral water toward the buffered end-point as the acid–carbonate system equilibrates.', a: 'Model pH converges to the 5.58 ± 0.05 benchmark of Sinha et al. (2024); the curve is an illustrative calibrated profile, not a measurement.' }
+        };
+
+        function step(dt) {
+          dt *= st.speed; if (!st.drop) return;
+          if (!st.inw) { st.vy += 1500 * dt; st.y -= st.vy * dt; if (st.y <= H2O) { st.inw = true; st.vy = Math.min(st.vy, 260); } }
+          else {
+            if (st.y > 1) { st.vy = Math.min(st.vy, 90); st.y = Math.max(1, st.y - st.vy * dt); }
+            if (st.run && st.t < T_END + 3) st.t += dt;
+          }
+          const f = fOf(st.t), d = dims(f), rr = rateOf(st.t);
+          if (st.inw && d.u > .01 && rr > 0) {
+            st.acc += rr * 2600 * dt;
+            while (st.acc > 1 && st.bub.length < 260) { st.acc -= 1; const a = rnd() * TAU, q = Math.sqrt(rnd()) * d.r;
+              st.bub.push({ x: Math.cos(a) * q, y: st.y + d.h, z: Math.sin(a) * q, r: .6 + rnd() * 1.4, v: 16 + rnd() * 16, ph: rnd() * 6 });
+              if (rnd() < .55 && st.sol.length < 150) st.sol.push({ x: Math.cos(a) * d.r, y: st.y + rnd() * d.h, z: Math.sin(a) * d.r, vx: Math.cos(a) * (5 + rnd() * 5), vz: Math.sin(a) * (5 + rnd() * 5), vy: 3 + rnd() * 6, l: 5 }); }
+            st.acc = Math.min(st.acc, 2);
+          }
+          for (let i = st.bub.length - 1; i >= 0; i--) { const b = st.bub[i]; b.y += b.v * dt * (1 + b.r * .15); b.x += Math.sin(st.t * 5 + b.ph) * dt * 3; b.r += dt * .12;
+            if (b.y >= H2O) { if (st.foam.length < 60) st.foam.push({ x: b.x, z: b.z, r: b.r, l: .9 }); st.bub.splice(i, 1); } }
+          for (let i = st.sol.length - 1; i >= 0; i--) { const s = st.sol[i]; s.x += s.vx * dt; s.z += s.vz * dt; s.y += s.vy * dt; s.vx *= .985; s.vz *= .985; s.l -= dt;
+            if (s.l <= 0 || Math.hypot(s.x, s.z) > BR - 2 || s.y > H2O - 1) st.sol.splice(i, 1); }
+          for (let i = st.foam.length - 1; i >= 0; i--) { st.foam[i].l -= dt; if (st.foam[i].l <= 0) st.foam.splice(i, 1); }
+        }
+
+        function draw(S, dt) {
+          step(dt);
+          const f = fOf(st.t), d = dims(f), rr = rateOf(st.t);
+          const bob = st.inw && st.y <= 1.01 ? 1.2 * Math.sin(st.t * 11) * clamp(rr / .04, 0, 1) : 0;
+          const ty = st.y + Math.max(0, bob);
+          // glass
+          S.cyl(0, 0, 0, BR, 0, BH, [190, 220, 240], { n: 28, a: .1, caps: 'bottom', st: 'rgba(15,37,68,.12)' });
+          S.ring(0, BH, 0, BR, 'y', 'rgba(15,37,68,.7)', 1.6, 28);
+          // water
+          const wc = [lerp(160, 232, f), lerp(205, 230, f), lerp(235, 210, f)];
+          S.cyl(0, 0, 0, BR - 1, .5, H2O, wc, { n: 28, a: .2 + .14 * f, caps: 'top' });
+          S.ring(0, H2O, 0, BR - 1, 'y', 'rgba(196,164,107,1)', 2.2, 28);
+          // graduations always facing the viewer
+          const ya = S.yaw * RAD, fx = BR * Math.sin(ya), fz = BR * Math.cos(ya), tx = Math.cos(ya) * 5, tz = -Math.sin(ya) * 5;
+          [50, 100, 150, 200, 250].forEach(mL => { const y = mL * .31; if (y < BH) S.line([fx - tx, y, fz - tz], [fx + tx * (mL % 100 ? 1 : 1.8), y, fz + tz * (mL % 100 ? 1 : 1.8)], mL === 200 ? '#8A6D2F' : 'rgba(15,37,68,.65)', mL === 200 ? 2 : 1); });
+          S.lbl(fx, H2O, fz, '200 mL', 30, 0);
+          // tablet
+          if (d.u > .012) {
+            S.cyl(0, 0, 0, Math.max(d.r, .4), ty, ty + Math.max(d.h, .3), CREAM, { n: 14 });
+            if (st.inw) S.ring(0, ty + d.h, 0, Math.max(d.r * .7, .3), 'y', 'rgba(15,37,68,.25)', 1, 10);
+          }
+          st.sol.forEach(s => S.dot(s.x, s.y, s.z, .55, 'rgba(238,232,212,' + clamp(s.l / 5, .1, .8) + ')'));
+          st.bub.forEach(b => S.dot(b.x, b.y, b.z, b.r, 'rgba(255,255,255,.55)', 'rgba(15,37,68,.55)'));
+          st.foam.forEach(b => S.dot(b.x, H2O + .3, b.z, b.r * 1.2, 'rgba(255,255,255,' + clamp(b.l, 0, .8) + ')', 'rgba(15,37,68,.3)'));
+          // tags
+          S.tag('tablet', 0, ty + d.h / 2, 0, 10);
+          S.tag('plume', 0, Math.min(ty + 22, H2O - 6), 0, 10);
+          S.tag('bulk', -22, 30, 12, 10);
+          S.tag('beaker', fx * .9, H2O, fz * .9, 10);
+          if (S.zoom >= 1.6) S.lbl(d.r, ty + d.h * .5, 0, 'Solid–liquid interface', 26, -26);
+          if (S.zoom >= 2.1) S.lbl(0, ty + 14, 0, 'Bubble nucleation', -28, -14);
+          // readouts
+          const ph = st.drop && st.inw ? phOf(f) : 7.0, co = NCO2 * f;
+          setR(S, 'c0', st.t.toFixed(1) + ' s'); setR(S, 'c1', ((1 - f) * 100).toFixed(1) + ' %');
+          setR(S, 'c2', co.toFixed(2) + ' mmol (' + (co * 24.5).toFixed(0) + ' mL)'); setR(S, 'c3', ph.toFixed(2));
+          const sc = $('lab2T'); if (sc && document.activeElement !== sc) sc.value = Math.min(70, st.t);
+          S.st = { f, rr, ty, d };
+        }
+
+        function hud(S) {
+          const g = S.g, f = S.st.f;
+          txt(g, 'AERO-C 4.00 g · 200 mL H₂O', 8, 12, '#0F2544', '700 10px Inter');
+          txt(g, 'gas rate ' + (NCO2 * S.st.rr).toFixed(3) + ' mmol/s', 8, 26, '#475569', '600 9.5px JetBrains Mono');
+          txt(g, f >= .999 ? 'End-point reached · ref 62.0 ± 3.00 s' : st.drop ? 'Reacting…' : 'Ready — drop tablet', 8, 40, f >= .999 ? '#14532D' : '#7F1D1D', '700 9.5px Inter');
+          if (S.zoom < 1.5) return;
+          const b = inset(S, 120, 118, 'BOUNDARY-LAYER MICRO-VIEW'), g2 = S.g, front = b.x + 54 - 22 * f;
+          const gl = g2.createLinearGradient(front, 0, b.x + b.w, 0); gl.addColorStop(0, 'rgba(255,184,110,.75)'); gl.addColorStop(.35, 'rgba(255,230,190,.35)'); gl.addColorStop(1, 'rgba(190,220,240,.25)');
+          g2.fillStyle = gl; g2.fillRect(front, b.y, b.x + b.w - front, b.h);
+          g2.fillStyle = '#F1ECDC'; g2.fillRect(b.x, b.y, front - b.x, b.h);
+          for (let i = 0; i < 26; i++) { const gx = b.x + 4 + hash(i) * (front - b.x - 8), gy = b.y + 4 + hash(i + 40) * (b.h - 8); g2.beginPath(); g2.arc(gx, gy, 2.2 + hash(i + 9) * 2.4, 0, TAU); g2.strokeStyle = 'rgba(120,110,90,.55)'; g2.lineWidth = .8; g2.stroke(); }
+          g2.strokeStyle = '#8A6D2F'; g2.lineWidth = 1.6; g2.beginPath();
+          for (let y = 0; y <= b.h; y += 4) { const x = front + Math.sin(y * .45 + st.t * 2) * 1.6; y ? g2.lineTo(x, b.y + y) : g2.moveTo(x, b.y + y); } g2.stroke();
+          if (st.inw && S.st.rr > 0) for (let i = 0; i < 6; i++) { const ph = (st.t * (.9 + hash(i) * .5) + hash(i + 3)) % 1, bx = front + 3 + ph * 22, by = b.y + 12 + i * 15 - ph * 16;
+            g2.beginPath(); g2.arc(bx, by, 1.5 + ph * 3, 0, TAU); g2.fillStyle = 'rgba(255,255,255,.8)'; g2.fill(); g2.strokeStyle = '#0F2544'; g2.lineWidth = .8; g2.stroke(); }
+          txt(g2, 'solid', b.x + 4, b.y + 8, '#475569', '600 8px Inter'); txt(g2, 'δ layer', front + 4, b.y + b.h - 8, '#7C2D12', '700 8px Inter');
+          txt(g2, 'erosion front', b.x + 4, b.y + b.h - 8, '#8A6D2F', '700 8px Inter');
+          if (S.zoom >= 2) txt(g2, 'pH ≈ ' + (phOf(f) - 0.6).toFixed(1) + ' (local)', b.x + 4, b.y + 20, '#7C2D12', '600 8px Inter');
+        }
+
+        const html = labBox('lab2', '2 • EFFERVESCENCE & DISSOLUTION', 'Effervescence Beaker (200 mL Aqueous Medium)',
+          'A 4.00 g AERO-C tablet is dropped into 200 mL of water. Acid–bicarbonate neutralisation nucleates CO₂ at the surface while starch and soluble excipients disperse. Kinetics are an illustrative shrinking-core model anchored to Sinha et al. (2024): 62.0 ± 3.00 s and pH 5.58 ± 0.05.',
+          '<div class="mini-btn-row">' + btn('l2Drop', 'Drop Tablet', 'active') + btn('l2Run', 'Pause') + btn('l2Spd', 'Speed 1×') + btn('l2Rst', 'Reset') + '</div>' +
+          '<div class="cam-grid"><label>Time<input type="range" id="lab2T" min="0" max="70" step="0.5" value="0"><b id="lab2Tv">0 s</b></label></div>');
+        return {
+          html, init() {
+            const S = mkScene('lab2', { ref: 130, c: [0, 46, 0], yaw: 25, pitch: 14, draw, hud, parts, selPos: k => ({ tablet: [0, S.st ? S.st.ty + 4 : 4, 0], plume: [0, 30, 0], bulk: [-22, 30, 12], beaker: [0, H2O, 0] })[k] });
+            wire(S);
+            $('lab2R').innerHTML = cell('Elapsed t (ref 62.0 ± 3.00 s)', '', 'lab2c0') + cell('Tablet mass remaining', '', 'lab2c1') + cell('CO₂ evolved', '', 'lab2c2') + cell('Solution pH (ref 5.58 ± 0.05)', '', 'lab2c3');
+            const reset = () => { st.t = 0; st.drop = false; st.run = false; st.y = 150; st.vy = 0; st.inw = false; st.bub.length = 0; st.sol.length = 0; st.foam.length = 0; $('l2Run').textContent = 'Pause'; };
+            $('l2Drop').onclick = () => { reset(); st.drop = true; st.run = true; };
+            $('l2Run').onclick = e => { st.run = !st.run; e.target.textContent = st.run ? 'Pause' : 'Run'; };
+            $('l2Spd').onclick = e => { st.speed = st.speed === 1 ? 4 : st.speed === 4 ? 8 : 1; e.target.textContent = 'Speed ' + st.speed + '×'; };
+            $('l2Rst').onclick = reset;
+            $('lab2T').oninput = e => { const v = +e.target.value; st.drop = true; st.inw = true; st.y = 1; st.run = false; $('l2Run').textContent = 'Run'; st.t = v; $('lab2Tv').textContent = v.toFixed(1) + ' s'; };
+          }
+        };
+      })();
+
+      // ======================= LAB 3: HARDNESS / CRUSHING TESTER =======================
+      const hard = (function () {
+        const FC = 9.83, D = 22, TT = 8.7;
+        const st = { sl: 0, F: 0, fract: false, appr: 0, ramp: false, peak: 0, curve: [], sepT: 0, dl: 0 };
+        const parts = {
+          cell: { t: 'Load Cell & Drive Spindle', g: 'Strain-gauge load cell (gold) in series with a motor-driven lead-screw spindle; the cell is mounted directly behind the moving platen so it senses the full diametral reaction.', f: 'Converts axial strain to an electrical signal (kgf / Kp or N) while the spindle advances the jaw at constant crosshead speed.', a: 'Resolves the 9.83 Kp (≈ 96.4 N) benchmark of Sinha et al. (2024) and the sudden load drop at fracture.' },
+          plat: { t: 'Moving & Stationary Platens', g: 'Flat hardened-steel platens, parallel to within a small angular tolerance; the tablet is loaded on a diameter (line contact between flat jaw and tablet edge).', f: 'Apply a compressive diametral load; the specimen develops a near-uniform tensile stress normal to the loaded diameter, so brittle compacts split along that plane.', a: 'For a 4.00 g AERO-C tablet, contact geometry concentrates stress at the platen–edge line; poor parallelism or capping planes lower the measured value.' },
+          spec: { t: 'Diametral Tablet Specimen', g: 'Cylindrical compact standing on its edge (axis ⟂ load). Illustrative geometry used for stress: D = 22.0 mm, t = 8.7 mm (not a measured dimension).', f: 'Diametral tensile stress σ = 2F / (π D t). Failure occurs by tensile cleavage along the loaded diameter when interparticulate bonds (PVP K30 / PEG 4000 bridges, starch deformation) are overcome.', a: 'Good hardness is required for handling and the friability test, yet porosity must stay high enough for fast effervescence — the trade-off the final AERO-C trial resolved.' },
+          read: { t: 'Digital Force Readout & Fracture Detector', g: 'Panel on the drive housing showing instantaneous load and peak-hold; a fracture detector flags a sudden fall in force (typically > 10–20 % within a few samples).', f: 'Records the peak force at failure as the crushing strength, and stops the crosshead when fracture is detected.', a: 'The simulated specimen fails at the 9.83 Kp reference; continuing to raise the load afterwards only crushes fragments (residual force).' }
+        };
+        function circle(n, a0, a1, sx) { const p = []; for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; p.push([-11 + (11 + 11 * Math.cos(t)) * sx, 11 * Math.sin(t)]); } return p; }
+
+        function update(dt) {
+          if (st.appr < 1) st.appr = Math.min(1, st.appr + dt / .9);
+          if (st.ramp && st.appr >= 1) { st.sl = Math.min(14, st.sl + 1.2 * dt); $('lab3S').value = st.sl; }
+          if (st.appr >= 1) {
+            if (!st.fract) { if (st.sl >= FC) { st.fract = true; st.peak = FC; st.F = FC; st.sepT = 0; st.curve.push([st.dl, FC]); st.ramp = false; } else { st.F = st.sl; } }
+            else { st.sepT += dt; st.F = Math.max(.4, 1.4 * Math.exp(-st.sepT * .8)); }
+          } else st.F = 0;
+          st.dl = st.fract ? .85 + Math.min(st.sepT * 1.5, 3) * .4 : .85 * Math.pow(st.F / FC, .75);
+          if (!st.fract && st.F > 0) { const L = st.curve[st.curve.length - 1]; if (!L || Math.abs(L[1] - st.F) > .05) st.curve.push([st.dl, st.F]); }
+          if (st.fract && st.sepT < 2.5 && st.curve.length < 400) st.curve.push([st.dl, st.F]);
+        }
+        function draw(S, dt) {
+          update(dt);
+          const gap = 16 * (1 - sstep(st.appr)), xf = 11 + gap - st.dl, sx = 1 - st.dl / 22;
+          S.box(-52, 150, -44, -34, -34, 34, [60, 72, 92]);
+          S.cyl(0, -26, 22, 2.5, -40, 112, [190, 196, 208], { axis: 'x', n: 8 }); S.cyl(0, -26, -22, 2.5, -40, 112, [190, 196, 208], { axis: 'x', n: 8 });
+          S.box(-14, 14, -14, -11, -6, 6, [90, 100, 120]);
+          S.box(-40, -11, -16, 16, -16, 16, [152, 162, 178]);
+          S.box(xf, xf + 22, -16, 16, -16, 16, [152, 162, 178]);
+          S.cyl(0, 0, 0, 9, xf + 22, xf + 38, GOLD, { axis: 'x', n: 12 });
+          S.cyl(0, 0, 0, 5, xf + 38, 112, [206, 212, 222], { axis: 'x', n: 10 });
+          S.box(112, 150, -24, 24, -24, 24, [70, 82, 104]);
+          S.box(131, 149, 2, 16, 24, 25.5, [20, 28, 40]);
+          const sepY = st.fract ? Math.min(st.sepT * 2.5, 3.2) : 0;
+          if (!st.fract) {
+            S.prism(circle(22, 0, TAU, sx).slice(0, 22), -TT / 2, TT / 2, CREAM, 0, 0);
+            if (st.F > .05) S.line([-11, 0, TT / 2 + .1], [-11 + 22 * sx, 0, TT / 2 + .1], 'rgba(205,45,30,' + clamp(st.F / FC, .15, 1) + ')', 2.4);
+          } else {
+            S.prism(circle(12, 0, Math.PI, sx), -TT / 2, TT / 2, CREAM, 0, sepY);
+            S.prism(circle(12, Math.PI, TAU, sx), -TT / 2, TT / 2, CREAM, 0, -sepY);
+            S.line([-11, 0, TT / 2 + .2], [-4, 1, TT / 2 + .2], 'rgba(150,20,10,.9)', 2); S.line([-4, 1, TT / 2 + .2], [3, -1, TT / 2 + .2], 'rgba(150,20,10,.9)', 2); S.line([3, -1, TT / 2 + .2], [11 * sx - 11 + 11, 0, TT / 2 + .2], 'rgba(150,20,10,.9)', 2);
+          }
+          S.tag('cell', xf + 30, 9, 0, 10); S.tag('plat', xf + 11, 17, 0, 10); S.tag('plat', -25, 17, 0, 10);
+          S.tag('spec', 0, 12.5, TT / 2, 9); S.tag('read', 140, 12, 25.5, 9);
+          if (S.zoom >= 1.5) S.lbl(xf, 0, TT / 2, 'Platen–edge contact', 24, 28);
+          if (S.zoom >= 1.9) S.lbl(0, 0, TT / 2, 'Fracture plane (loaded diameter)', -30, -34);
+          const sg = 2 * st.F * 9.80665 / (Math.PI * D * TT);
+          setR(S, 'c0', st.F.toFixed(2) + ' Kp (' + (st.F * 9.80665).toFixed(1) + ' N)'); setR(S, 'c1', (st.fract ? st.peak : st.F).toFixed(2) + ' Kp');
+          setR(S, 'c2', st.dl.toFixed(2) + ' mm*'); setR(S, 'c3', (2 * (st.fract ? st.peak : st.F) * 9.80665 / (Math.PI * D * TT)).toFixed(3) + ' MPa*');
+          $('lab3Sv').textContent = st.sl.toFixed(1) + ' Kp';
+          S.fb = st.fract ? 'Tensile cleavage at ' + FC.toFixed(2) + ' Kp (reference benchmark). Load now acts on fragments.' : st.appr < 1 ? 'Jaw approaching specimen…' : st.F < 1 ? 'Specimen seated between platens. Raise load.' : st.F < FC ? 'Elastic–brittle loading; stress concentrates along the diametral plane.' : '';
+          const fb = $('lab3Fb'); if (fb && fb.textContent !== S.fb) fb.textContent = S.fb;
+        }
+        function hud(S) {
+          const g = S.g;
+          g.fillStyle = 'rgba(15,37,68,.92)'; g.fillRect(8, 8, 104, 34);
+          g.fillStyle = st.fract ? '#FCA5A5' : '#86EFAC'; g.font = '700 20px JetBrains Mono, monospace'; g.textBaseline = 'middle'; g.fillText(st.F.toFixed(2), 14, 22);
+          txt(g, 'Kp  peak ' + (st.fract ? st.peak : st.F).toFixed(2), 14, 36, '#E2E8F0', '600 8.5px JetBrains Mono');
+          // force-displacement plot
+          const x0 = 8, y0 = S.H - 66, w = 112, h = 56;
+          g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(x0, y0, w, h); g.strokeStyle = '#0F2544'; g.lineWidth = 1; g.strokeRect(x0, y0, w, h);
+          g.beginPath(); g.moveTo(x0 + 4, y0 + h - 4); g.lineTo(x0 + w - 4, y0 + h - 4); g.moveTo(x0 + 4, y0 + 4); g.lineTo(x0 + 4, y0 + h - 4); g.strokeStyle = '#94A3B8'; g.stroke();
+          const fy = y0 + h - 4 - (FC / 14) * (h - 10); g.setLineDash([2, 2]); g.beginPath(); g.moveTo(x0 + 4, fy); g.lineTo(x0 + w - 4, fy); g.strokeStyle = '#C4A46B'; g.stroke(); g.setLineDash([]);
+          g.beginPath(); st.curve.forEach((c, i) => { const px = x0 + 4 + clamp(c[0] / 2.2, 0, 1) * (w - 10), py = y0 + h - 4 - clamp(c[1] / 14, 0, 1) * (h - 10); i ? g.lineTo(px, py) : g.moveTo(px, py); });
+          g.strokeStyle = '#0F2544'; g.lineWidth = 1.6; g.stroke();
+          txt(g, 'F–δ  (9.83 Kp ref)', x0 + 6, y0 + 8, '#475569', '600 7.5px Inter');
+          if (S.zoom < 1.6) return;
+          const b = inset(S, 118, 118, 'CONTACT ZONE MICRO-VIEW'), cxm = b.x + 40, cym = b.y + b.h / 2;
+          const sev = clamp(st.F / FC, 0, 1);
+          g.fillStyle = '#9AA6BA'; g.fillRect(b.x + 88, b.y, 30, b.h);
+          const gr = g.createRadialGradient(b.x + 88, cym, 2, b.x + 88, cym, 38); gr.addColorStop(0, 'rgba(220,60,40,' + (.15 + .6 * sev) + ')'); gr.addColorStop(1, 'rgba(220,60,40,0)'); g.fillStyle = gr; g.fillRect(b.x, b.y, 118, b.h);
+          const gp = [];
+          for (let i = 0; i < 5; i++) for (let j = 0; j < 6; j++) gp.push([b.x + 12 + i * 15 + (hash(i * 7 + j) - .5) * 5, b.y + 10 + j * 16 + (hash(i * 3 + j * 11) - .5) * 5, j]);
+          for (let i = 0; i < gp.length; i++) for (let k = i + 1; k < gp.length; k++) {
+            const A = gp[i], B = gp[k], dd = Math.hypot(A[0] - B[0], A[1] - B[1]); if (dd > 21) continue;
+            const crosses = (A[1] < cym && B[1] >= cym) || (B[1] < cym && A[1] >= cym), broken = st.fract && crosses;
+            g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]);
+            g.strokeStyle = broken ? 'rgba(180,20,10,.9)' : crosses ? 'rgba(' + (60 + 160 * sev | 0) + ',70,' + (170 - 120 * sev | 0) + ',.95)' : 'rgba(100,110,130,.5)'; g.lineWidth = crosses ? 1.6 : .8;
+            if (broken) g.setLineDash([2, 3]); g.stroke(); g.setLineDash([]);
+          }
+          gp.forEach(p => { g.beginPath(); g.arc(p[0], p[1] + (st.fract ? (p[1] < cym ? -3 : 3) : 0), 3.6, 0, TAU); g.fillStyle = '#F1ECDC'; g.fill(); g.strokeStyle = '#7B6F57'; g.lineWidth = .8; g.stroke(); });
+          txt(g, 'platen', b.x + 86, b.y + 8, '#0F2544', '700 8px Inter'); txt(g, st.fract ? 'bonds fail' : 'σ concentration', b.x + 4, b.y + b.h - 6, '#7F1D1D', '700 8px Inter');
+          if (S.zoom >= 2.1) txt(g, 'interparticulate bonds', b.x + 4, b.y + 8, '#475569', '600 8px Inter');
+        }
+        const html = labBox('lab3', '3 • HARDNESS / CRUSHING STRENGTH', 'Diametral Tablet Hardness Tester',
+          'A tablet stands on edge between the stationary anvil and the advancing load-cell jaw. Raise the load toward and beyond the 9.83 Kp reference (Sinha et al., 2024) and watch the force–displacement trace, the stress field and the fracture plane. *Displacement and tensile stress use an illustrative D = 22.0 mm, t = 8.7 mm geometry.',
+          '<div class="cam-grid"><label>Load<input type="range" id="lab3S" min="0" max="14" step="0.01" value="0"><b id="lab3Sv">0.0 Kp</b></label></div>' +
+          '<div class="mini-btn-row">' + btn('l3Add', '+1.5 Kp Load') + btn('l3Ramp', 'Auto-Ramp', 'active') + btn('l3Rst', 'New Tablet / Reset') + '</div>' +
+          '<div class="msg" id="lab3Fb" style="background:var(--bg);border:1px solid var(--line);color:var(--navy)"></div>');
+        return {
+          html, init() {
+            const S = mkScene('lab3', { ref: 215, c: [45, 0, 0], yaw: 28, pitch: 20, draw, hud, parts, selPos: k => ({ cell: [20, 0, 0], plat: [0, 4, 0], spec: [0, 0, 0], read: [130, 8, 20] })[k] });
+            wire(S);
+            $('lab3R').innerHTML = cell('Applied load F', '', 'lab3c0') + cell('Peak-hold', '', 'lab3c1') + cell('Jaw displacement', '', 'lab3c2') + cell('Diametral tensile stress', '', 'lab3c3');
+            $('lab3S').oninput = e => { st.sl = +e.target.value; st.ramp = false; };
+            $('l3Add').onclick = () => { st.sl = Math.min(14, st.sl + 1.5); $('lab3S').value = st.sl; st.ramp = false; };
+            $('l3Ramp').onclick = () => { if (st.fract) return; st.ramp = true; };
+            $('l3Rst').onclick = () => { st.sl = 0; st.F = 0; st.fract = false; st.appr = 0; st.ramp = false; st.peak = 0; st.curve = []; st.sepT = 0; $('lab3S').value = 0; };
+            st.ramp = false;
+          }
+        };
+      })();
+
+      // ======================= LAB 4: FRIABILITY DRUM =======================
+      const fria = (function () {
+        const NT = 10, RD = 92, TR = 7, G = 6330, OM = 25 * TAU / 60, MU = .35, DT = 1 / 480;
+        const st = { tabs: [], deb: [], A: 0, A0: 0, loss: 0, E: 0, kE: 0, target: 0, run: false, speed: 4, integ: 1, trail: [], done: false };
+        const parts = {
+          drum: { t: 'Transparent Rotating Drum', g: 'Acrylic drum, inner diameter ≈ 287 mm and depth ≈ 38 mm, mounted on a horizontal axis and rotated at 25 ± 1 rpm (100 revolutions in 4 min). One face is removable.', f: 'Creates controlled tumbling: tablets are carried up the wall, released, and fall roughly 156 mm onto the drum surface, producing repeated impact and shear.', a: 'AERO-C is run as a USP <1216> sample (10 × 4.00 g = 40.00 g); mass loss ≤ 1.0 % after 100 revolutions is the compendial limit, with Sinha et al. (2024) F4 at 0.260 %.' },
+          baffle: { t: 'Internal Curved Lifting Baffle', g: 'Radial curved scoop (gold) extending from the drum wall inward toward the axis, spanning the full drum depth; curvature cups the tablets as the drum rotates.', f: 'Lifts tablets along the wall to a critical angle and then lets them slide/fall, setting the drop height and thus impact energy per revolution.', a: 'Impacts concentrate stress at tablet edges; a compact with poor edge cohesion chips or laminates here, which is why hardness alone does not guarantee low friability.' },
+          shaft: { t: 'Drive Shaft & Revolution Counter', g: 'Horizontal drive shaft from a gearbox/motor housing; a preset counter stops the motor after 100 revolutions.', f: 'Holds speed at 25 rpm (ω ≈ 2.62 rad s⁻¹) and ensures the exact number of impact cycles.', a: 'Because AERO-C loss is cumulative, the revolution counter is the independent variable on the mass-loss curve and the limit line (1.0 %) is read at 100 revolutions.' },
+          bed: { t: 'Tablet Bed & Abrasion Zone', g: 'Tablets rest at the lowest part of the drum, slide on the wall and collide with one another; the impact zone is the lower arc where falling tablets land.', f: 'Edge impact causes chipping and surface abrasion; shed dust is removed and the tablets are re-weighed to give % mass loss.', a: 'Loss in this simulation is accumulated from the actual normal impact energies (E ∝ v²) of the rigid-body model, scaled to the 0.260 % benchmark at 100 revolutions.' }
+        };
+        function reset() {
+          st.tabs = []; for (let i = 0; i < NT; i++) st.tabs.push({ x: -34 + (i % 5) * 17, y: -RD + TR + 2 + Math.floor(i / 5) * 15, vx: 0, vy: 0, rot: i, rv: TR });
+          st.deb = []; st.trail = []; st.A = st.A0 = -110 * RAD; st.loss = 0; st.E = 0; st.run = false; st.target = 0; st.done = false;
+        }
+        function imp(v) { if (v < 60) return; st.E += v * v; st.loss += st.kE * st.integ * v * v; if (v > 330 && st.deb.length < 90) for (let k = 0; k < 2; k++) st.deb.push({ x: 0, y: 0, vx: 0, vy: 0, l: 0, pend: true }); }
+        function seg(t, a, b, w) {
+          const ex = b[0] - a[0], ey = b[1] - a[1], L = ex * ex + ey * ey || 1;
+          const u = clamp(((t.x - a[0]) * ex + (t.y - a[1]) * ey) / L, 0, 1), cx = a[0] + u * ex, cy = a[1] + u * ey;
+          let dx = t.x - cx, dy = t.y - cy, d = Math.hypot(dx, dy); const R = TR + 1.2;
+          if (d < R && d > 1e-6) {
+            const nx = dx / d, ny = dy / d; t.x = cx + nx * R; t.y = cy + ny * R;
+            const wx = -OM * cy, wy = OM * cx; let rx = t.vx - wx, ry = t.vy - wy; const vn = rx * nx + ry * ny;
+            if (vn < 0) { imp(-vn); rx -= 1.1 * vn * nx; ry -= 1.1 * vn * ny; const tn = rx * -ny + ry * nx; rx *= .985; ry *= .985; }
+            t.vx = rx + wx; t.vy = ry + wy; return true;
+          } return false;
+        }
+        function baf(A) { const p = []; for (let k = 0; k <= 6; k++) { const s = k / 6, r = RD - 2 - 58 * s, an = A - 35 * RAD * s; p.push([r * Math.cos(an), r * Math.sin(an)]); } return p; }
+        function step(dt) {
+          st.A += OM * dt; const B = baf(st.A), Rin = RD - TR;
+          st.tabs.forEach(t => {
+            t.vy -= G * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.rot += t.vx * dt * .12;
+            const d = Math.hypot(t.x, t.y);
+            if (d > Rin) {
+              const ox = t.x / d, oy = t.y / d; t.x = ox * Rin; t.y = oy * Rin;
+              const wx = -OM * t.y, wy = OM * t.x; let rx = t.vx - wx, ry = t.vy - wy; const vn = rx * ox + ry * oy;
+              if (vn > 0) { imp(vn); rx -= 1.12 * vn * ox; ry -= 1.12 * vn * oy; }
+              const N = Math.max(0, G * oy * -1 + OM * OM * Rin), tn = rx * -oy + ry * ox, dv = Math.min(Math.abs(tn), MU * N * dt) * Math.sign(tn);
+              rx -= dv * -oy; ry -= dv * ox; t.vx = rx + wx; t.vy = ry + wy;
+            }
+            for (let k = 0; k < 6; k++) seg(t, B[k], B[k + 1]);
+          });
+          for (let i = 0; i < NT; i++) for (let j = i + 1; j < NT; j++) {
+            const a = st.tabs[i], b = st.tabs[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+            if (d < 2 * TR && d > 1e-6) { const nx = dx / d, ny = dy / d, ov = (2 * TR - d) / 2; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+              const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv < 0) { const j2 = -1.1 * rv / 2; a.vx -= j2 * nx; a.vy -= j2 * ny; b.vx += j2 * nx; b.vy += j2 * ny; } }
+          }
+          st.deb.forEach(p => { if (p.pend) { const t = st.tabs[(Math.random() * NT) | 0]; p.x = t.x; p.y = t.y; p.vx = (Math.random() - .5) * 60; p.vy = Math.random() * 40; p.l = 1.2; p.pend = false; } p.vy -= G * .25 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt; });
+          st.deb = st.deb.filter(p => p.l > 0);
+        }
+        function rev() { return (st.A - st.A0) / TAU; }
+        function calibrate() {
+          st.kE = 0; st.integ = 1; reset(); const E0 = []; let n = 0;
+          while (rev() < 5) { step(DT); if (rev() > 1 && E0.length === 0) { E0.push(st.E); n = rev(); } }
+          const per = (st.E - E0[0]) / (rev() - n); st.kE = per > 0 ? .26 / (100 * per) : 0; reset();
+        }
+        function advance(dt) {
+          if (!st.run) return; let sim = dt * st.speed, steps = Math.min(120, Math.ceil(sim / DT));
+          for (let i = 0; i < steps; i++) { step(DT); if (rev() >= st.target || rev() >= 100) { st.run = false; if (rev() >= 100) st.done = true; break; } }
+          st.trail.push([st.tabs[0].x, st.tabs[0].y]); if (st.trail.length > 70) st.trail.shift();
+        }
+        function draw(S, dt) {
+          advance(dt);
+          const B = baf(st.A), za = 8;
+          S.box(-26, 26, -26, 26, -52, -16, [70, 82, 104]);
+          S.box(-14, 14, 8, 20, -16, -15.6, [24, 32, 46]);
+          S.cyl(0, 0, 0, 5, -16, -6, [190, 196, 208], { axis: 'z', n: 8 });
+          S.cyl(0, 0, 0, RD, -za, za, [200, 225, 240], { axis: 'z', n: 44, a: .07, st: 'rgba(15,37,68,.08)' });
+          S.ring(0, 0, za, RD, 'z', 'rgba(15,37,68,.75)', 2, 44); S.ring(0, 0, -za, RD, 'z', 'rgba(15,37,68,.45)', 1.5, 44);
+          for (let k = 0; k < 12; k++) { const a = st.A + k * TAU / 12; S.line([(RD - 6) * Math.cos(a), (RD - 6) * Math.sin(a), za], [RD * Math.cos(a), RD * Math.sin(a), za], 'rgba(15,37,68,.5)', 1); }
+          for (let k = 0; k < 6; k++) {
+            S.poly([[B[k][0], B[k][1], -za], [B[k + 1][0], B[k + 1][1], -za], [B[k + 1][0], B[k + 1][1], za], [B[k][0], B[k][1], za]], rgb(GOLD, .95 + k * .02, .92), 'rgba(80,60,20,.7)');
+            S.line([B[k][0], B[k][1], za + .2], [B[k + 1][0], B[k + 1][1], za + .2], 'rgba(120,88,30,1)', 3);
+          }
+          const lossF = st.loss * 0.05;
+          st.tabs.forEach((t, i) => {
+            const r = TR * (1 - lossF / 100);
+            S.cyl(t.x, t.y, 0, r, -2.8, 2.8, CREAM, { axis: 'z', n: 12, st: 'rgba(15,37,68,.35)' });
+            S.line([t.x, t.y, 2.9], [t.x + r * Math.cos(t.rot), t.y + r * Math.sin(t.rot), 2.9], 'rgba(15,37,68,.7)', 1.4);
+          });
+          for (let i = 1; i < st.trail.length; i++) S.line([st.trail[i - 1][0], st.trail[i - 1][1], 3.2], [st.trail[i][0], st.trail[i][1], 3.2], 'rgba(220,70,40,' + i / st.trail.length + ')', 1.6);
+          st.deb.forEach(p => S.dot(p.x, p.y, (Math.random() - .5) * 8, .9, 'rgba(255,255,255,' + clamp(p.l, 0, .9) + ')', 'rgba(120,110,90,.6)'));
+          let cx = 0, cy = 0; st.tabs.forEach(t => { cx += t.x; cy += t.y; }); cx /= NT; cy /= NT;
+          S.tag('drum', -RD * .72, RD * .72, za, 12); S.tag('baffle', B[3][0], B[3][1], za, 10); S.tag('shaft', 0, 14, -16, 10); S.tag('bed', cx, cy, za, 14);
+          if (S.zoom >= 1.6) { S.lbl(0, -RD + 6, za, 'Impact zone', 28, 20); S.lbl(st.tabs[0].x, st.tabs[0].y, 3.2, 'Tracked-tablet trajectory', -30, -26); }
+          if (S.zoom >= 2) S.lbl(B[5][0], B[5][1], za, 'Baffle inner tip', 26, -14);
+          const lp = st.loss, st2 = rev() >= 100 ? (lp <= 1.0 ? 'PASS (≤ 1.0 %)' : 'FAIL (> 1.0 %)') : 'in progress';
+          setR(S, 'c0', Math.min(rev(), 100).toFixed(1) + ' / 100'); setR(S, 'c1', lp.toFixed(3) + ' %'); setR(S, 'c2', (40 * (1 - lp / 100)).toFixed(3) + ' g'); setR(S, 'c3', st2);
+        }
+        function hud(S) {
+          const g = S.g, lp = st.loss, w = S.W - 16, x = 8, y = S.H - 20;
+          txt(g, 'REV ' + Math.min(Math.floor(rev()), 100) + ' · 25 rpm', 8, 12, '#0F2544', '700 10.5px JetBrains Mono');
+          txt(g, 'Δm ' + lp.toFixed(3) + ' % (limit ≤ 1.0 %)', 8, 27, lp > 1 ? '#7F1D1D' : '#14532D', '700 9.5px JetBrains Mono');
+          g.fillStyle = '#E2E8F0'; g.fillRect(x, y, w, 9);
+          g.fillStyle = lp > 1 ? '#DC2626' : '#16A34A'; g.fillRect(x, y, w * clamp(lp / 1.2, 0, 1), 9);
+          g.fillStyle = '#1D4ED8'; g.fillRect(x + w * .26 / 1.2 - .5, y - 3, 1.5, 15); g.fillStyle = '#991B1B'; g.fillRect(x + w / 1.2 - .5, y - 3, 1.5, 15);
+          txt(g, '0.260 % F4', x + w * .26 / 1.2 + 3, y - 6, '#1D4ED8', '600 8px Inter'); txt(g, '1.0 %', x + w / 1.2 - 24, y - 6, '#991B1B', '700 8px Inter');
+          if (S.zoom < 1.8) return;
+          const b = inset(S, 116, 112, 'EDGE-IMPACT MICRO-VIEW'), cx = b.x + 58, cy = b.y + 62, R = 40;
+          g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fillStyle = '#F1ECDC'; g.fill(); g.strokeStyle = '#0F2544'; g.lineWidth = 1.4; g.stroke();
+          const chips = Math.min(14, Math.floor(lp * 30) + 1);
+          for (let i = 0; i < chips; i++) { const a = hash(i + 5) * TAU, rr = 4 + hash(i) * 4; g.beginPath(); g.arc(cx + R * Math.cos(a), cy + R * Math.sin(a), rr, 0, TAU); g.fillStyle = '#FFFFFF'; g.fill(); g.strokeStyle = '#C7BFA8'; g.lineWidth = .8; g.stroke(); }
+          for (let i = 0; i < 30; i++) { g.beginPath(); g.arc(cx + (hash(i + 70) - .5) * 52, cy + (hash(i + 90) - .5) * 52, 1.4, 0, TAU); g.fillStyle = 'rgba(120,110,90,.5)'; g.fill(); }
+          txt(g, 'edge chipping', b.x + 4, b.y + b.h - 6, '#7F1D1D', '700 8px Inter'); txt(g, 'impact ↓', cx - 16, b.y + 7, '#0F2544', '700 8px Inter');
+        }
+        const html = labBox('lab4', '4 • FRIABILITY (USP ROTATING DRUM)', 'Tablet Friability Tester',
+          'Rigid-body simulation of ten 4.00 g tablets (40.00 g, USP &lt;1216&gt;) in a 25 rpm drum with a curved lifting baffle. Mass loss accumulates from the computed normal impact energies and is scaled so the AERO-C case reaches the Sinha et al. (2024) F4 value of 0.260 % at 100 revolutions; limit ≤ 1.0 %.',
+          '<div class="mini-btn-row">' + btn('l4Run', 'Run to 100 Revs', 'active') + btn('l4s1', '+1 Rev') + btn('l4s10', '+10 Revs') + btn('l4Rst', 'Reset Drum') + '</div>' +
+          '<div class="mini-btn-row">' + btn('l4Spd', 'Speed 4×') + btn('l4i0', 'AERO-C Final', 'active') + btn('l4i1', 'Low-Cohesion (illustrative)') + '</div>');
+        return {
+          html, init() {
+            calibrate();
+            const S = mkScene('lab4', { ref: 215, c: [0, 0, 0], yaw: 14, pitch: 8, draw, hud, parts, selPos: k => ({ drum: [-60, 60, 8], baffle: baf(st.A)[3].concat([8]), shaft: [0, 14, -16], bed: [0, -60, 0] })[k] });
+            wire(S);
+            $('lab4R').innerHTML = cell('Revolutions', '', 'lab4c0') + cell('Mass loss', '', 'lab4c1') + cell('Mass remaining (40.000 g)', '', 'lab4c2') + cell('Compendial status', '', 'lab4c3');
+            const go = n => { if (st.done && n === 100) reset(); st.target = Math.min(100, n); st.run = true; };
+            $('l4Run').onclick = () => { if (st.run) { st.run = false; $('l4Run').textContent = 'Resume'; } else { go(100); $('l4Run').textContent = 'Pause'; } };
+            $('l4s1').onclick = () => go(Math.floor(rev()) + 1); $('l4s10').onclick = () => go(Math.floor(rev()) + 10);
+            $('l4Rst').onclick = () => { reset(); $('l4Run').textContent = 'Run to 100 Revs'; };
+            $('l4Spd').onclick = e => { st.speed = st.speed === 4 ? 12 : st.speed === 12 ? 1 : 4; e.target.textContent = 'Speed ' + st.speed + '×'; };
+            [0, 1].forEach(i => $('l4i' + i).onclick = () => { st.integ = i ? 4.4 : 1; [0, 1].forEach(j => $('l4i' + j).classList.toggle('active', j === i)); reset(); });
+          }
+        };
+      })();
+
+      // ======================= MOUNT =======================
+      $('labMount').innerHTML = [press, beaker, hard, fria].map(l => l.html).join('');
+      [press, beaker, hard, fria].forEach(l => l.init());
+      const seen = new Set();
+      scenes.forEach(S => {
+        S.resize();
+        if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { S.vis = e.isIntersecting; if (e.isIntersecting) S.resize(); }), { threshold: 0 }).observe(S.cv);
+        if ('ResizeObserver' in window) new ResizeObserver(() => S.resize()).observe(S.cv);
+      });
+      window.resizeAllLabCanvases = () => scenes.forEach(S => S.resize());
+      window.addEventListener('resize', window.resizeAllLabCanvases);
+      let last = performance.now();
+      (function loop(now) {
+        const dt = Math.min(.05, (now - last) / 1000); last = now;
+        scenes.forEach(S => { if (S.vis) { try { S.frame(dt); } catch (e) { console.error(e); } } });
+        requestAnimationFrame(loop);
+      })(last);
+    })();
+
+    // =========================================================================
+    // LAB CHALLENGES (root-cause diagnosis + scale-up / QC calculation)
+    // =========================================================================
+    (function () {
+      const $ = id => document.getElementById(id);
+      function mc(cfg) {
+        let i = 0, sc = 0, done = false;
+        const root = $(cfg.id);
+        function render() {
+          const it = cfg.items[i]; done = false;
+          root.innerHTML = '<div class="summary-grid"><div class="summary-cell"><span class="summary-lbl">Case</span><span class="summary-val mono">' + (i + 1) + ' / ' + cfg.items.length + '</span></div><div class="summary-cell"><span class="summary-lbl">Score</span><span class="summary-val mono">' + sc + ' / ' + cfg.items.length + '</span></div></div>' +
+            '<h3>' + it.h + '</h3><p>' + it.q + '</p><div class="opts"></div><div class="msg ch-fb" style="display:none"></div><button class="action-btn ch-next" style="display:none"></button>';
+          const od = root.querySelector('.opts'), fb = root.querySelector('.ch-fb'), nx = root.querySelector('.ch-next');
+          (it.o || []).forEach((t, k) => { const b = document.createElement('button'); b.className = 'opt-btn'; b.textContent = t; b.onclick = () => { if (done) return; done = true; fin(k === it.a, it.why); }; od.appendChild(b); });
+          if (it.num) {
+            od.innerHTML = '<input type="number" step="any" class="ch-in" placeholder="Enter value (' + it.unit + ')" /><button class="action-btn ch-chk">Check Answer</button>';
+            od.querySelector('.ch-chk').onclick = () => { if (done) return; const v = parseFloat(od.querySelector('.ch-in').value); if (isNaN(v)) return; done = true; fin(Math.abs(v - it.num) <= Math.max(it.tol, Math.abs(it.num) * .005), it.why + ' (Answer: ' + it.num + ' ' + it.unit + ')'); };
+          }
+          function fin(ok, why) {
+            if (ok) sc++; fb.style.display = 'block'; fb.style.background = ok ? 'var(--pass-bg)' : 'var(--fail-bg)'; fb.style.color = ok ? 'var(--pass-tx)' : 'var(--fail-tx)';
+            fb.textContent = (ok ? 'Correct — ' : 'Incorrect — ') + why; nx.style.display = 'block'; nx.textContent = i < cfg.items.length - 1 ? 'Next' : 'Finish & Restart';
+            root.querySelector('.summary-cell:last-child .summary-val').textContent = sc + ' / ' + cfg.items.length;
+            nx.onclick = () => { if (i < cfg.items.length - 1) i++; else { i = 0; sc = 0; } render(); };
+          }
+        }
+        render();
+      }
+      mc({ id: 'trialChallenge', items: [
+        { h: 'Trial 1', q: 'Mannitol and PEG 6000 were unavailable and the batch could not be prepared as designed. Select the root cause and corrective action.', o: ['Raw-material unavailability; replace with sugar and PEG 4000', 'Punch-tip wear; re-grind the tooling', 'Excess main-compression force; reduce roller gap', 'Over-lubrication; remove the binder'], a: 0, why: 'The constraint was supply, not process mechanics; sugar and PEG 4000 were substituted as diluent and lubricant/binder respectively.' },
+        { h: 'Trial 2 · 250 g with liquid vanilla', q: 'Granules were damp and adhered to the punch faces; sticking risk was high. Diagnose.', o: ['Liquid vanilla added free moisture to a hygroscopic acid–bicarbonate blend, raising tackiness and punch adhesion', 'Insufficient disintegrant in the matrix', 'Die-fill depth was too shallow', 'Excess PVP K30 binder only'], a: 0, why: 'Moisture promotes premature acid–bicarbonate reaction, ascorbic acid degradation and capillary/adhesive bridges to the punch surface.' },
+        { h: 'Trial 3 · 250 g dry, no liquid vanilla', q: 'Removing the liquid did not help: severe sticking persisted and tablets were extremely fragile. Which interpretation is most defensible?', o: ['Moisture was not the sole cause: the formulation lacked cohesion/compactability and the sugar-rich blend adhered to the punches', 'Residual vanilla moisture was responsible', 'Insufficient CO₂ generation capacity', 'Excess hardness causing capping'], a: 0, why: 'Dry processing eliminated added liquid, so persistent sticking and low tensile strength point to formulation-level adhesion and weak interparticulate bonding.' },
+        { h: 'Trial 4 · after supervisor consultation', q: 'The supervisor advised a partial sucrose reduction and starch addition. What is the mechanistic rationale?', o: ['Less adhesive sugar and more starch as filler–binder improves flow, reduces adhesion and increases compact integrity', 'Starch supplies the acid for effervescence', 'Sucrose reduction increases CO₂ yield', 'Starch lowers the batch mass to 247.50 g'], a: 0, why: 'Starch provides deformable, relatively non-hygroscopic bulk that improves compactability, while reducing sucrose lowers tackiness.' },
+        { h: 'Final AERO-C trial', q: 'Good hardness, good friability and zero sticking were achieved. Which conclusion is justified?', o: ['The final blend balanced cohesion (starch, PVP K30) and anti-adhesion (PEG 4000) for a 4.00 g tablet', 'Moisture control no longer matters', 'Hardness alone guarantees friability compliance', 'Pre-compression is unnecessary for every effervescent blend'], a: 0, why: 'Starch-rich bulk with PVP K30 binder and PEG 4000 lubricant gave a robust, non-adherent compact.' }
+      ] });
+      mc({ id: 'calcChallenge', items: [
+        { h: 'Scale-up 1', q: 'Sodium bicarbonate required for a 120.00 g batch (767.68 mg per 4.00 g tablet). Enter grams.', num: 23.03, tol: .05, unit: 'g', why: '120 g ÷ 4.00 g = 30 tablets; 30 × 767.68 mg = 23,030 mg.' },
+        { h: 'Scale-up 2', q: 'Theoretical tablet yield from a 100.00 g batch at 4.00 g per tablet.', num: 25, tol: .001, unit: 'tablets', why: '100.00 ÷ 4.00 = 25.000.' },
+        { h: 'Scale-up 3', q: 'PVP K30 required for a 400.00 g batch (61.41 mg per tablet). Enter grams.', num: 6.141, tol: .01, unit: 'g', why: '100 tablets × 61.41 mg = 6,141 mg.' },
+        { h: 'QC 1', q: 'Sinha et al. (2024) F4 hardness of 9.83 Kp (kgf) expressed in newtons (1 kgf = 9.80665 N).', num: 96.4, tol: .2, unit: 'N', why: '9.83 × 9.80665 = 96.40 N.' },
+        { h: 'QC 2', q: 'Friability limit: maximum permissible mass loss (g) for a 40.00 g USP sample at 1.0 %.', num: .4, tol: .001, unit: 'g', why: '40.00 g × 1.0 % = 0.400 g; the F4 value of 0.260 % corresponds to 0.104 g.' },
+        { h: 'QC 3', q: 'Which set matches the F4 effervescence and pH benchmarks in 200 mL water?', o: ['62.0 ± 3.00 s and pH 5.58 ± 0.05', '9.83 ± 3.00 s and pH 7.04 ± 0.05', '62.0 ± 0.05 s and pH 5.58 ± 3.00', '0.260 s and pH 1.0'], a: 0, why: 'Sinha et al. (2024) WJPR 13(21), 723–736 reports 62.0 ± 3.00 s and pH 5.58 ± 0.05 for F4.' }
+      ] });
+    })();
+
+    // =========================================================================
+    // 8. DIAGNOSTIC QUIZ (14 QUESTIONS) WITH TOPIC FILTERS + REVIEW SUMMARY
+    // =========================================================================
+    const quizQuestions = [
+      // 4 Original Questions
+      {
+        q: "Why did Trial 1 fail?",
+        o: ["Mannitol and PEG 6000 were unavailable", "The tablet press overheated", "Too much starch was added"],
+        a: 0,
+        why: "Trial 1 failed because mannitol and PEG 6000 were unavailable, leading to replacement with sugar and PEG 4000."
+      },
+      {
+        q: "What caused Trial 2 (250 g batch) to fail?",
+        o: ["Liquid vanilla introduced moisture and caused sticking/dampness", "Insufficient citric acid", "Too little PVP K30"],
+        a: 0,
+        why: "Adding liquid vanilla after sieving created a moist blend prone to sticking and improper compression."
+      },
+      {
+        q: "What happened in Trial 3 (250 g batch without liquid vanilla)?",
+        o: ["Severe punch sticking and extreme structural fragility", "Instant dissolution in air", "Excessive tablet weight above 10 g"],
+        a: 0,
+        why: "Trial 3 suffered from heavy punch sticking and broke very easily due to poor compact strength."
+      },
+      {
+        q: "What change was made after consulting the supervisor in Trial 4?",
+        o: ["Partial sugar reduction and starch addition", "Adding more liquid vanilla", "Removing ascorbic acid"],
+        a: 0,
+        why: "Consultation with the supervisor led to reducing sugar and adding starch, improving over Trial 3 while leaving minor hardness/sticking issues."
+      },
+      // 10 New Questions
+      {
+        q: "What is the nominal mass of one AERO-C tablet and the nominal batch weight?",
+        o: ["4.00 g per tablet and 247.50 g batch (61.875 theoretical tablets)", "2.50 g per tablet and 100.00 g batch", "5.00 g per tablet and 500.00 g batch"],
+        a: 0,
+        why: "Each AERO-C tablet is 4.00 g (4,000 mg) and the 247.50 g nominal batch yields 61.875 theoretical tablets."
+      },
+      {
+        q: "How much ascorbic acid is present per 4.00 g AERO-C tablet and in the 247.50 g batch?",
+        o: ["808.08 mg per tablet (50.00 g in batch; 20.20%)", "500.00 mg per tablet (25.00 g in batch; 12.50%)", "1,688.89 mg per tablet (104.50 g in batch; 42.22%)"],
+        a: 0,
+        why: "Ascorbic acid accounts for 20.20% of the formulation: 808.08 mg per 4.00 g tablet and 50.00 g in the 247.50 g batch."
+      },
+      {
+        q: "Which ingredient has the largest mass fraction in the final AERO-C formulation?",
+        o: ["Starch (1,688.89 mg per tablet; 104.50 g per batch; 42.22%)", "Sodium bicarbonate (767.68 mg per tablet; 19.19%)", "PEG 4000 (121.21 mg per tablet; 3.03%)"],
+        a: 0,
+        why: "Starch is the largest component at 42.22% w/w (1,688.89 mg per tablet; 104.50 g in the 247.50 g batch)."
+      },
+      {
+        q: "What are the per-tablet amounts of sodium bicarbonate and citric acid anhydrous in AERO-C?",
+        o: ["767.68 mg sodium bicarbonate and 552.73 mg citric acid anhydrous", "552.73 mg sodium bicarbonate and 767.68 mg citric acid anhydrous", "121.21 mg sodium bicarbonate and 61.41 mg citric acid anhydrous"],
+        a: 0,
+        why: "Sodium bicarbonate is 767.68 mg (47.50 g batch; 19.19%) and citric acid anhydrous is 552.73 mg (34.20 g batch; 13.82%)."
+      },
+      {
+        q: "What are the per-tablet masses of PEG 4000 and PVP K30 in the final formulation?",
+        o: ["121.21 mg PEG 4000 (3.03%) and 61.41 mg PVP K30 (1.54%)", "61.41 mg PEG 4000 and 121.21 mg PVP K30", "808.08 mg PEG 4000 and 767.68 mg PVP K30"],
+        a: 0,
+        why: "PEG 4000 is 121.21 mg per tablet (7.50 g batch; 3.03%) and PVP K30 is 61.41 mg per tablet (3.80 g batch; 1.54%)."
+      },
+      {
+        q: "What are the reference article citation details for Sinha et al. (2024)?",
+        o: ["WJPR, Vol. 13, Issue 21, pp. 723–736 (DOI: 10.20959/wjpr202421-34240)", "J. Pharm. Sci., Vol. 5, Issue 2, pp. 10–18", "Eur. J. Pharm., Vol. 90, Issue 1, pp. 1–9"],
+        a: 0,
+        why: "Sinha et al. (2024) was published in World Journal of Pharmaceutical Research (WJPR), 13(21), 723–736, DOI: 10.20959/wjpr202421-34240."
+      },
+      {
+        q: "In Sinha et al. (2024), what hardness and friability were reported for formulation F4?",
+        o: ["Hardness 9.83 Kp (kgf) and friability 0.260%", "Hardness 2.10 Kp and friability 4.500%", "Hardness 25.00 Kp and friability 1.850%"],
+        a: 0,
+        why: "Sinha et al. (2024) reported 9.83 Kp hardness and 0.260% friability for F4 (well within NMT 1.0% friability)."
+      },
+      {
+        q: "What effervescence time and solution pH in 200 mL water were reported for F4 in Sinha et al. (2024)?",
+        o: ["Effervescence time 62.0 ± 3.00 s and pH 5.58 ± 0.05", "Effervescence time 15.0 s and pH 9.20", "Effervescence time 420.0 s and pH 2.10"],
+        a: 0,
+        why: "Formulation F4 in Sinha et al. (2024) showed an effervescence time of 62.0 ± 3.00 s and solution pH of 5.58 ± 0.05 in 200 mL."
+      },
+      {
+        q: "Why is moisture control critical during effervescent ascorbic acid tablet manufacturing?",
+        o: ["Moisture causes premature acid-base reaction, sticking, and ascorbic acid sensitivity issues", "Moisture increases tablet hardness to infinity", "Moisture prevents CO₂ formation in water"],
+        a: 0,
+        why: "Ascorbic acid is sensitive to moisture, and moisture triggers premature effervescence or sticking during tableting."
+      },
+      {
+        q: "What was the outcome of the Final Trial for AERO-C?",
+        o: ["Good hardness, good friability, and no punch sticking", "Severe sticking and no effervescence", "Complete dissolution before compression"],
+        a: 0,
+        why: "The Final Trial achieved good hardness, good friability, and zero punch sticking."
+      }
+    ];
+
+    const qTopics = ['t','t','t','t','f','f','f','f','f','f','f','f','t','t'];
+    quizQuestions.forEach((q, i) => q.topic = qTopics[i]);
+    let qFilter = 'all', qList = quizQuestions.slice(), qIdx = 0, qScore = 0, qAnswered = false, qLog = [];
+    const qEl = id => document.getElementById(id);
+
+    function showQuiz(on) { ['qTitle', 'qOptions'].forEach(i => qEl(i).style.display = on ? '' : 'none'); qEl('qSummary').style.display = on ? 'none' : 'block'; }
+    function renderQuizQuestion() {
+      showQuiz(true);
+      const item = qList[qIdx]; qAnswered = false;
+      qEl('qCounter').textContent = `${qIdx + 1} / ${qList.length}`;
+      qEl('qScore').textContent = `${qScore} / ${qList.length}`;
+      qEl('qTitle').textContent = item.q;
+      const optsDiv = qEl('qOptions'), fb = qEl('qFeedback'), nextBtn = qEl('qNextBtn');
+      optsDiv.innerHTML = ''; fb.style.display = 'none'; nextBtn.style.display = 'none';
+      item.o.forEach((optText, idx) => {
+        const b = document.createElement('button'); b.className = 'opt-btn'; b.textContent = optText;
+        b.addEventListener('click', () => {
+          if (qAnswered) return; qAnswered = true; fb.style.display = 'block';
+          const ok = idx === item.a; if (ok) qScore++;
+          qLog.push({ q: item.q, ok, mine: optText, right: item.o[item.a], why: item.why });
+          fb.style.background = ok ? 'var(--pass-bg)' : 'var(--fail-bg)'; fb.style.color = ok ? 'var(--pass-tx)' : 'var(--fail-tx)';
+          fb.textContent = (ok ? 'Correct — ' : 'Incorrect — ') + item.why;
+          qEl('qScore').textContent = `${qScore} / ${qList.length}`;
+          nextBtn.style.display = 'block'; nextBtn.textContent = qIdx < qList.length - 1 ? 'Next Question' : 'View Score & Review';
+        });
+        optsDiv.appendChild(b);
+      });
+    }
+    function showSummary() {
+      showQuiz(false); qEl('qFeedback').style.display = 'none'; qEl('qNextBtn').style.display = 'none';
+      const pct = Math.round(qScore / qList.length * 100);
+      qEl('qSummary').innerHTML = `<div class="summary-grid"><div class="summary-cell"><span class="summary-lbl">Final score</span><span class="summary-val mono">${qScore} / ${qList.length}</span></div><div class="summary-cell"><span class="summary-lbl">Accuracy</span><span class="summary-val mono">${pct} %</span></div></div>` +
+        '<h3>Review</h3>' + qLog.map(r => `<div class="review-item ${r.ok ? 'ok' : 'bad'}"><strong>${r.ok ? '✓' : '✗'} ${r.q}</strong><div>Your answer: ${r.mine}</div>${r.ok ? '' : `<div>Correct: ${r.right}</div>`}<div class="kv-sub">${r.why}</div></div>`).join('') +
+        '<button class="action-btn" id="qRestart">Restart This Set</button>';
+      qEl('qRestart').onclick = () => setQuizFilter(qFilter);
+    }
+    function setQuizFilter(f) {
+      qFilter = f; qList = quizQuestions.filter(q => f === 'all' || q.topic === f); qIdx = 0; qScore = 0; qLog = [];
+      document.querySelectorAll('#qFilters [data-f]').forEach(b => b.classList.toggle('active', b.dataset.f === f));
+      renderQuizQuestion();
+    }
+    document.querySelectorAll('#qFilters [data-f]').forEach(b => b.addEventListener('click', () => setQuizFilter(b.dataset.f)));
+    qEl('qNextBtn').addEventListener('click', () => { if (qIdx === qList.length - 1) showSummary(); else { qIdx++; renderQuizQuestion(); } });
+    renderQuizQuestion();
+
+    // Exhibition utility bar
+    const PAGE_URL = 'https://adhamfarid112.github.io/tablet-adham-sherif/';
+    document.getElementById('toTopBtn').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      const done = ok => { const m = document.getElementById('copyMsg'); m.textContent = ok ? 'Link copied' : PAGE_URL; setTimeout(() => m.textContent = '', 2500); };
+      const fallback = () => { const t = document.createElement('textarea'); t.value = PAGE_URL; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} t.remove(); done(ok); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PAGE_URL).then(() => done(true), fallback); else fallback();
+    });
+
+    // =========================================================================
+    // 9. THE TEAM & ANIMATED SPOTLIGHT MODAL
+    // =========================================================================
+    const teamMembers = [
+      { name: "Adham Sherif", file: "Adham_2.jfif", initials: "AS" },
+      { name: "Eyas Raed", file: "Eyas_2.jfif", initials: "ER" },
+      { name: "Maher Ihab", file: "Maher_2.jfif", initials: "MI" },
+      { name: "Bavly Youssef", file: "Bavly_2.jfif", initials: "BY" },
+      { name: "Ramy Nader", file: "Ramy_2.jfif", initials: "RN" }
+    ];
+
+    const teamListEl = document.getElementById('teamList');
+    const modalBackdrop = document.getElementById('memberModal');
+    const modalImg = document.getElementById('modalMemberImg');
+    const modalMono = document.getElementById('modalMemberMono');
+    const modalName = document.getElementById('modalMemberName');
+
+    function openMemberModal(member) {
+      modalName.textContent = member.name;
+      modalImg.alt = member.name;
+      modalImg.style.display = 'block';
+      modalMono.style.display = 'none';
+      modalImg.onerror = () => {
+        modalImg.style.display = 'none';
+        modalMono.style.display = 'flex';
+        modalMono.textContent = member.initials;
+      };
+      modalImg.src = member.file;
+
+      modalBackdrop.classList.add('open');
+    }
+
+    function closeMemberModal() {
+      modalBackdrop.classList.remove('open');
+    }
+
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeMemberModal(); });
+    document.getElementById('closeModalBtn').addEventListener('click', closeMemberModal);
+    modalBackdrop.addEventListener('click', e => {
+      if (e.target === modalBackdrop) closeMemberModal();
+    });
+
+    teamListEl.innerHTML = teamMembers.map((m, i) => `
+      <div class="person">
+        <div class="person-left">
+          <img class="portrait" src="${m.file}" alt="${m.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="monogram-avatar" style="display:none;">${m.initials}</div>
+          <div class="person-name" role="button" tabindex="0" data-member-idx="${i}">${m.name}</div>
+        </div>
+        <button class="view-btn" data-member-idx="${i}">View</button>
+      </div>
+    `).join('');
+
+    teamListEl.querySelectorAll('[data-member-idx]').forEach(el => {
+      el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); } });
+      el.addEventListener('click', () => {
+        const idx = parseInt(el.dataset.memberIdx, 10);
+        openMemberModal(teamMembers[idx]);
+      });
+    });
+  </script>
+</body>
+</html>
